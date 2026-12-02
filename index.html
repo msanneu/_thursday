@@ -17,7 +17,7 @@
   <script src="https://unpkg.com/lucide@latest"></script>
 
   <script>
-    tailwind.config = {
+    const tailwindThemeConfig = {
       theme: {
         extend: {
           fontFamily: {
@@ -58,6 +58,16 @@
           }
         }
       }
+    };
+
+    if (typeof window.tailwind !== 'undefined') {
+      window.tailwind.config = tailwindThemeConfig;
+    } else {
+      window.addEventListener('DOMContentLoaded', () => {
+        if (typeof window.tailwind !== 'undefined') {
+          window.tailwind.config = tailwindThemeConfig;
+        }
+      });
     }
   </script>
 
@@ -299,9 +309,7 @@
           </div>
 
           <!-- Top Whisper-Soft Editorial Dispatch Label -->
-          <p class="inline-block px-3.5 py-1 bg-porcelain-50/95 border border-ballet-300 text-[10px] uppercase tracking-[0.26em] font-semibold text-cherry-800 mb-5">
-            Strictly Confidential &bull; Hand-Delivered
-          </p>
+          
 
           <!-- Pearl-Rimmed Cherry-Crimson Wax Seal -->
           <div class="my-4 flex justify-center">
@@ -322,7 +330,7 @@
               Addressed Solely To
             </p>
             <h1 id="cover-celebrant-name" class="font-serif italic text-2xl sm:text-3xl font-semibold text-cherry-800 mb-2">
-              Birthday Queen
+              Aliyah Thursday
             </h1>
             <div class="pearl-divider my-2.5">
               <span class="pearl-bead"></span>
@@ -330,15 +338,12 @@
               <span class="pearl-bead"></span>
             </div>
             <p class="font-cormorant italic text-lg sm:text-xl text-cherry-800/90 leading-snug">
-              "Tied with silk &amp; a touch of mischief. Untie the bow to discover what awaits."
+              "Sealed with a little ribbon &amp; a whole lot of love. Untie to peek inside."
             </p>
           </div>
 
           <!-- Subtle Tap Cue -->
-          <p class="mt-6 text-[11px] uppercase tracking-[0.22em] font-semibold text-cherry-900/80 group-hover:text-cherry-950 transition flex items-center justify-center gap-2">
-            <span>Tap anywhere to untie ribbon</span>
-            <span class="transition-transform duration-300 group-hover:translate-x-1">&rarr;</span>
-          </p>
+          =
         </div>
       </div>
     </section>
@@ -408,7 +413,7 @@
       <!-- Top Editorial Navigation & Progress -->
       <div class="flex flex-wrap items-center justify-between gap-3 mb-8 pb-4 border-b border-dotted border-ballet-300">
         <button onclick="goToScreen(2, 3)" class="inline-flex items-center gap-2 text-xs uppercase tracking-[0.2em] font-semibold text-cherry-800 hover:text-cherry-950 transition">
-          <span>&larr; Return to Summons</span>
+          <span>&larr; Return</span>
         </button>
 
         <div class="flex items-center gap-3">
@@ -462,7 +467,7 @@
           <div class="px-8 py-6">
             <p class="font-serif italic text-2xl text-cherry-800 mb-1.5">Ready for your close-up, darling?</p>
             <p class="text-xs text-cherry-800/80 leading-relaxed mb-5">
-              Slip into your cutest pajamas and open your front door. Your 17 co-conspirators await.
+              Slip into your cutest pajamas and get ready now!
             </p>
             <button onclick="triggerConfettiBurst(45)" class="inline-flex items-center gap-2 px-6 py-2.5 rounded-full bg-cherry-800 hover:bg-cherry-900 text-porcelain-50 text-[11px] uppercase tracking-[0.22em] font-semibold transition shadow-sm">
               <span>Toast the Birthday Queen</span>
@@ -479,8 +484,8 @@
   <!-- =========================================================
        MODAL 1: COQUETTE LETTER REVEAL OVERLAY
   ========================================================== -->
-  <div id="greeting-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-cherry-950/65 backdrop-blur-sm transition-opacity duration-300">
-    <div id="greeting-modal-card" class="relative w-full max-w-lg porcelain-card lace-frame shadow-2xl overflow-hidden transform transition-all duration-300 scale-95 opacity-0">
+  <div id="greeting-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-3 sm:p-4 bg-cherry-950/65 backdrop-blur-sm transition-opacity duration-300">
+    <div id="greeting-modal-card" class="relative w-full max-w-xl max-h-[90vh] flex flex-col porcelain-card lace-frame shadow-2xl overflow-hidden transform transition-all duration-300 scale-95 opacity-0">
       
       <!-- Close Button -->
       <button onclick="closeGreetingModal()" aria-label="Close letter" class="absolute top-4 right-4 z-20 w-9 h-9 rounded-full bg-porcelain-50/95 hover:bg-white text-cherry-800 flex items-center justify-center shadow-sm border border-ballet-300 transition">
@@ -488,7 +493,7 @@
       </button>
 
       <!-- Photo Showcase -->
-      <div class="relative h-64 sm:h-72 bg-ballet-100 overflow-hidden">
+      <div class="relative h-52 sm:h-64 shrink-0 bg-ballet-100 overflow-hidden">
         <img id="modal-photo" src="" alt="Birthday Memory" class="w-full h-full object-cover object-center" />
         <div class="absolute inset-0 bg-gradient-to-t from-cherry-950/80 via-cherry-950/15 to-transparent"></div>
         
@@ -503,26 +508,26 @@
         </div>
       </div>
 
-      <!-- Letter Body -->
-      <div class="p-7 sm:p-9 relative z-10">
-        <p id="modal-message" class="font-cormorant text-xl sm:text-2xl leading-relaxed text-cherry-900 italic">
-          "Happy birthday message goes here..."
-        </p>
-
-        <!-- Prev / Next Navigation -->
-        <div class="mt-8 pt-4 border-t border-dotted border-ballet-300 flex items-center justify-between gap-3">
-          <button onclick="navigateModal(-1)" class="inline-flex items-center gap-1.5 text-[11px] uppercase tracking-[0.2em] font-semibold text-cherry-800 hover:text-cherry-950 transition py-2">
-            <span>&larr; Previous</span>
-          </button>
-
-          <button onclick="closeGreetingModal()" class="text-[11px] uppercase tracking-[0.18em] text-cherry-800/65 hover:text-cherry-900 transition">
-            All <span id="modal-total-label">17</span> Photos
-          </button>
-
-          <button onclick="navigateModal(1)" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-cherry-800 hover:bg-cherry-900 text-porcelain-50 text-[11px] uppercase tracking-[0.2em] font-semibold transition">
-            <span>Next Note &rarr;</span>
-          </button>
+      <!-- Scrollable Multi-Paragraph Letter Body -->
+      <div class="p-6 sm:p-8 flex-1 overflow-y-auto relative z-10">
+        <div id="modal-message" class="font-cormorant text-lg sm:text-xl leading-relaxed text-cherry-900 space-y-4">
+          <p>"Happy birthday message goes here..."</p>
         </div>
+      </div>
+
+      <!-- Prev / Next Navigation Footer -->
+      <div class="px-6 sm:px-8 py-4 border-t border-dotted border-ballet-300 bg-porcelain-50/95 shrink-0 flex items-center justify-between gap-3 relative z-10">
+        <button onclick="navigateModal(-1)" class="inline-flex items-center gap-1.5 text-[11px] uppercase tracking-[0.2em] font-semibold text-cherry-800 hover:text-cherry-950 transition py-2">
+          <span>&larr; Previous</span>
+        </button>
+
+        <button onclick="closeGreetingModal()" class="text-[11px] uppercase tracking-[0.18em] text-cherry-800/65 hover:text-cherry-900 transition">
+          All <span id="modal-total-label">23</span> Photos
+        </button>
+
+        <button onclick="navigateModal(1)" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-cherry-800 hover:bg-cherry-900 text-porcelain-50 text-[11px] uppercase tracking-[0.2em] font-semibold transition">
+          <span>Next Note &rarr;</span>
+        </button>
       </div>
 
     </div>
@@ -571,19 +576,30 @@
             <textarea id="input-invitors" rows="3" class="w-full px-3 py-2 border border-ballet-300 text-sm focus:outline-none focus:border-cherry-800" placeholder="Patricia Ann, Kenneth Martin..."></textarea>
             <p class="text-[11px] text-cherry-800/65 mt-1">Only these names appear on the "we're outside" ambush summons card.</p>
           </div>
+          <div class="sm:col-span-2">
+            <label class="block text-[11px] uppercase tracking-wider font-semibold text-cherry-800 mb-1">Local Image Folder Path (Leave blank for same folder as index.html)</label>
+            <input id="input-photo-folder" type="text" class="w-full px-3 py-2 border border-ballet-300 text-sm focus:outline-none focus:border-cherry-800" placeholder="e.g., empty for ./sean.jpg or 'images/' for ./images/sean.jpg" />
+            <p class="text-[11px] text-cherry-800/65 mt-1">Automatically tries <strong>.jpg, .jpeg, .png, .webp, .gif, .heic</strong> matching each friend's name (e.g., <code>bonbon.png</code>, <code>sean.jpg</code>).</p>
+          </div>
         </div>
 
         <!-- Birthday Wishes Gallery Editor -->
         <div>
           <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
             <div>
-              <h4 class="font-serif italic text-lg font-semibold text-cherry-800">Birthday Wishes Gallery (<span id="customizer-wisher-count">17</span> Friends)</h4>
-              <span class="text-xs text-cherry-700 font-medium">Includes the 8 invitors outside plus everyone sending wishes</span>
+              <h4 class="font-serif italic text-lg font-semibold text-cherry-800">Birthday Wishes Gallery (<span id="customizer-wisher-count">24</span> Friends)</h4>
+              <span class="text-xs text-cherry-700 font-medium">7 invitors first, followed by the 17 randomized friends</span>
             </div>
-            <button type="button" onclick="addWisherRow()" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-ballet-100 hover:bg-ballet-200 border border-ballet-300 text-xs font-semibold text-cherry-800 transition">
-              <i data-lucide="plus" class="w-3.5 h-3.5"></i>
-              <span>Add Wisher</span>
-            </button>
+            <div class="flex flex-wrap items-center gap-2">
+              <button type="button" onclick="rerandomizeAdditionalWishers()" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-porcelain-100 hover:bg-ballet-100 border border-ballet-300 text-xs font-semibold text-cherry-800 transition">
+                <i data-lucide="shuffle" class="w-3.5 h-3.5"></i>
+                <span>Randomize 17 Friends</span>
+              </button>
+              <button type="button" onclick="addWisherRow()" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-ballet-100 hover:bg-ballet-200 border border-ballet-300 text-xs font-semibold text-cherry-800 transition">
+                <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+                <span>Add Wisher</span>
+              </button>
+            </div>
           </div>
           <div id="customizer-friends-list" class="space-y-4">
             <!-- Dynamically populated form blocks -->
@@ -622,6 +638,251 @@
        JAVASCRIPT APPLICATION LOGIC
   ========================================================== -->
   <script id="app-state-script">
+    const TOP_INVITORS = [
+      "Alliah",
+      "Patricia",
+      "Kenneth",
+      "Sean",
+      "Rafael",
+      "Miguel",
+      "Jan"
+    ];
+
+    const MIDDLE_NAMES = [
+      "Hannes",
+      "Alwina",
+      "Ximone",
+      "Jorich",
+      "Jill",
+      "Jedidiah",
+      "Patrick",
+      "Bong Bong Marcos",
+      "Uel",
+      "Xander",
+      "Ron",
+      "Roel",
+      "Carla",
+      "Elizeth",
+      "Manzano"
+    ];
+
+    const FINAL_NAMES = [
+      "Bonbon",
+      "Dino"
+    ];
+
+    const SUPPORTED_EXTENSIONS = ["jpg", "jpeg", "png", "webp", "gif", "heic"];
+
+    function getFriendSlug(name) {
+      return (name || "friend")
+        .toLowerCase()
+        .trim()
+        .replace(/[^a-z0-9]+/g, "-")
+        .replace(/^-+|-+$/g, "");
+    }
+
+    function getLocalPhotoCandidates(name, folderPrefix = "") {
+      const cleanFolder = (folderPrefix || "")
+        .trim()
+        .replace(/^\.\/+/, "")
+        .replace(/\/+$/, "");
+      const baseDir = cleanFolder ? `${cleanFolder}/` : "";
+      const slug = getFriendSlug(name);
+      const exactLower = (name || "friend").toLowerCase().trim();
+      const baseNames = slug === exactLower ? [slug] : [slug, exactLower];
+
+      const urls = [];
+      baseNames.forEach(base => {
+        SUPPORTED_EXTENSIONS.forEach(ext => {
+          urls.push(`${baseDir}${base}.${ext}`);
+        });
+      });
+      return urls;
+    }
+
+    function buildLocalPhotoPath(name, folderPrefix = "") {
+      return getLocalPhotoCandidates(name, folderPrefix)[0];
+    }
+
+    function shuffleArray(list) {
+      const arr = [...list];
+      for (let i = arr.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+      }
+      return arr;
+    }
+
+    const KENNETH_MESSAGE = `Happy birthday to my passenger princess!
+
+Thank you so much for being part of my life. I’m genuinely grateful that I got to know you and build this kind of friendship with you. You’re my one call away friend, the person I can always count on whenever I need someone to accompany me. All it takes is one message, and you’re always there.
+
+Ever since we first met, you’ve been one of the people I’ve spent most of my days with, and honestly, my everyday routines and adventures wouldn’t feel complete without you. The same goes for our Harmsfoolz circle. You bring so much happiness, laughter, and good energy to our group, and I hope you know how much we appreciate having you around.
+
+I’m truly thankful for all the memories we’ve made, from our random gala, spontaneous plans, endless conversations, and even the simplest moments together. I hope we get to make even more memories and experience countless adventures in the years to come.
+
+Happy birthday, bess! I hope you enjoy every moment of your special day because you deserve all the happiness in the world. Always remember that I’m just here whenever you need someone, whether it’s for a spontaneous trip, a random food trip, or simply someone to keep you company. You can always count on me, just as I can count on you.
+
+Here’s to more birthdays, more gala, more spontaneous adventures, more laughter, and more unforgettable memories together. I’m looking forward to everything that’s still ahead of us.
+
+Love you, bess! Happy birthday once again. Never change, and always keep that beautiful energy that makes you who you are. Enjoy your special day! ❤️`;
+
+    const CUSTOM_MESSAGES = {
+      "Alliah": `Happy birthdayy, my Aliyah hihihi.
+      
+      I'm so thankful na naging part ka ng college journey ko kasi ikaw yung isa sa mga dahilan kung bakit I stepped out of my comfort zone na huwag lang ako mag-stay lang sa bahay and just to enjoy college kasi minsan lang naman mag-college sabi nga ng isang philosopher natin bwhshshaha.
+
+      Anyway, I hope you have a wonderful day today just as wonderful as you are I hope life gives you all the happiness and love that you deserve and may you never lose the light that makes you who you are and and and always remember that I'm here for you no matter what pwamiseeee last na  to more and more memories with all of us,, love na love kita so muchhh xoxo
+
+- from alliah 🧸🎀`,
+      "Patricia": `Dear our fav day,
+
+We’re beyond thankful for ur existence && words aren’t enough to express how grateful we are to have u as one of our closest friends. Thank u kasi u never fail to brighten up every room u walk into. It’s as if dullness doesn't even exist whenever u’re around. 
+
+Considering our age gap && difference sa year level, I never imagined na this friend group would end up like a home to me. Thank uu for taking me in && welcoming me w/ open arms. U’re one of the pillars/reasons kung bakit may “Harmfoolz” without u, I don’t think this circle would be this close or even reach yung bond or closeness na meron tayo today. 
+
+Also, college is rlly challenging && scary, but having u all made it so much more bearable && fun. U guys allowed me to romanticize college life, and I’m vvv much grateful for that. Thank u kasi u guys made my college fantasies 2ru to life ahihihi! 
+
+Not only that hehe!! Thank u also for being a great listener and for sharing your wisdom whenever I need it, especially nung nagsisimula pa lang yung Harmfoolz!! Hindi lang puro saya && tawanan hatid, thank u kasi u’re someone na pwedeng kausapin sa buhay && I noticed na despite that personality of urs && known as makulit, u’re also vvv good in real-life. U’re very grounded && in touch with life which makes u more  nakakatuwa. Kaya thank you for being both fun to hang out w/ and so wise to talk to din. Andito lang kami para sa iyo!! Naway overtime hindi mawala yung bond na meron tayo!! 
+
+WE LOVE U!! I hope u achieve everything u’ve ever wanted. ROOTING FOR U ALWAYS!! IK na u do well in whatever u do, so u’ll be just fine w/ whatever the world throws at u!! Wala namang madali pero IK na u’ll always conquer everything, just do ur best always && sabi nga nila God will do the rest!!
+
+THANK U FOR BEING SO THOUGHTFUL && GENEROUS W/ ME!! HAPPY HAPPY BIRTHDAY THURSDAY!! WE’RE SO PROUD OF U && APPRECIATE U ALWAYS!!`,
+      
+"Kenneth": KENNETH_MESSAGE,
+
+      "Patrick": `Thursdaaayyyyy, Happy Birthdayyyy!! 
+
+      Thank you for being my friend and grateful nakilala kita. Thank you rin kasi nakakasama ako sa mga gala niyo pag ikaw nagyaya saakin hehe. More birthdays to come and keep being happy and healthy and goodluck man kung ano ang mgaa hinaharap mo. Enjoy your birthday!!
+      
+      -Parthic`,
+
+      "Jedidiah": `Happy Happy Happiest Birthday Thursday!! 
+
+      My favorite tomboy in the whole world!! Ang tomboy na lagi kaming napapangiti and napapasaya. Thank you sa memories and sa mga times na napapatawa mo kami. Thank you kasi in a way inaalagaan mo kaming lahat sa harmfools. You always look out for everyone. Ikaw yung taong magsasabing "asan si ano" or "sama natin si ano". You will always want to include everyone of your friends and don kita palaging maalala. And your small compliments sakin na mabango ako at pogi ako pag bagong chupet HAHAHAHA. Tumataas confidence ko sayo thank you HAHAHAHA. Again Thursday happiest birthday for you enjoy your day and always be the Thursday that we love ❤
+
+      -Jedidiah`,
+
+      "Ximone": `HAPPY BIRTHDAY, THURSDAY!!!
+      
+      OUR BEST TOMBITS!! LOVE NA LOVE KA NAMIN AT PARA AWARE KA LALO NA PROUD KAMI SA ‘YOO AS INN!! TUWANG TUWA RIN AKO PALAGI SA ‘YO HUIII!! tsaka natututo ako sa ‘yo at thank u sa pangangamusta palagi kapag nagkakasama tayoo!! THANK UU RIN KASI KAHIT MAKULIT AKO, FRIENDS PA RIN TAYO!! HEHEHEHE SANA PALAGI U OKAYYYY AT NANDITO LANG ME KAPAG NEED MO KAUSAPPP AT MAG KAPEE!! INGAT KA PALAGIII AND MORE BIRTHDAYS TO COMEEEE!!! 
+      
+      - xi baho`,
+      
+      
+      "Jan": `Happy Birthday Bes!
+
+      bat kaba takot sumakay sa ferris wheel? bading kaba? HAHAHA Happy Birthday Aliyah! Mabuhay ka hanggat gusto mo ingat baka makabuntis ka mwaps!🫶🏼 dagdagan kongaaa, thank you for palaging pagyaya sakin magkape, ikaw dimoko nalilimutan yayain pero si migs? hays Hahahaha  thank you palagi sa alala everytime pag may ganaps, and thank you din for your kwentos and i didnt expect na makaclose din kita ng ganito, kabado pa si miguel na baka maoverwhelm daw ako sa presence mo ahhahaha di nya alam sya magiging bunot. ingat palagi thursss luv uuu!`,
+      
+      
+      "Elizeth": `Happy birthday tombits namin sa armel!! 
+
+      marami kayong tombits pero ikaw yung di na talaga marereset BWHSHSHAHA eme lang kokotongan mo na naman ako. Enjoy mo lang araw mo thurs, more swimming, gaguhan, inuman, gala to come pa sana kahit gagraduate na tayo!! Wish ko sana may gala pa rin kahit reality na. You're one of the piece of the puzzle bakit harmsfools to. eto cake para sa'yo 🍰
+
+-eli`,
+      "Uel": `I love you 
+      
+      - Kilala mo na kung sinu yan`,
+      "Rafael": `happy birthday to our aliyahhhhhhhhhhhh,
+      
+      gusto kong sabihin sayo na miss na kita and miss na miss na kita so much i miss you tombiii how are you tombiiii!!! 
+
+pero legit lang ah, sa makatotohanang buhay lang, sa totooosin lang, isa kang delubyo sa buhay ko!! sino banaman kasi mag aakala na tomboy pala ang isa sa mag dadala ng college life ko. literal na walang palya palagi mga bunot at banat mo!! nadadala mo talaga yung atmosphere, and thats one of the things i like about you!!
+
+thank you for always being my coffee buddy. 
+HAPPPY BIRTHDAY THURSDAYYY!!
+
+-Rafael`,
+
+"Roel": `Happy Birthday 🎂 🥳,  Thursday!
+
+I admire your perseverance and hardwork kahit hindi halata sayo 😄 because you are so chill and bubbly. 
+
+Keep your childlike attitude and determination in tact while growing in wisdom. 
+
+God bless you and the future is bright 🌞 for you
+
+-roel`,
+
+      "Jorich": `Happy birthday, pogi!
+
+Alam mo, isa ka sa pinakamasayahing taong na-meet ko sa buong buhay ko. And I hope, Thurs, hindi mawala yang energy mo na yan kahit gaano pa kahirap ang buhay.
+
+Pinili ko tong picture na to kasi ito yung unang beses akong sumama sa inyo sa Armiel, and isa ka sa nag welcome sa akin doon at nagpadama na hindi ako others. Nasa Chowking tayo neto tapos kinausap mo ako kasi napapansin mong medyo malungkot ako, tapos nag joke ka pa. Thank you, Thurs, dahil pinapasaya mo lagi kami. ayun lang pogi happy happy birthday. Luv you, pogi!
+
+Nagmamahal,
+Jors`,
+
+
+      "Carla": `Happy Birthday Bading 😉😉
+      
+      magpakbabae kna at abang na abang na c manzano sayo 😁😁 ito seryoso na Happy birthday 🎂🎂 again gud health and sana makamit mo lahat ng dreams mo ingat ka plagi 😉😉♥️♥️
+
+-Carla`,
+
+      "Jill": `Happiest birthday sa kapwa kong tomboy, I wish you the best!
+      
+      I hope you continue to live life like how you're doing right now and I hope that your journey after college will be fun and exciting while you're reaching your dreams. Thank you for being our happy pill, sa never ending ways mo ng pagpapa tawa samin. Happy birthday, Aliyaaaah
+
+- jill`,
+      "Manzano": `Happiest birthday sa tombits na nagpatibok ng aking puso na si Princess Aliyah Francisco, 
+      
+      Sulitin mo na yan kasi soon you’ll be carrying my surname na “Aliyah F. Manzano” YIEEEEEE HAHAHAHAHAHAHHAHA. Sana maging babae ka na pleaseee! 🤣 Tatapusin ko ang pila kapag naging babae ka talaga HAHAHAHAHAHHAHAHAHA!🤣 Kidding aside, Enjoy your birthday! ingat palagi. 🥳🎉
+
+-Manzano`,
+      "Bong Bong Marcos": `so i-i-i-i 
+
+      i-i-i-i wa-wa-wa-want t-t-t-to sa-say ha-ha-ha-happy bib-i-bi-bi-bi-bi-rhtday to mm-m-m-m-my fellow filipino ri-ri-ri-ght here. i-i-i-i be-be-b-elieve that you a-ar-ar-ar-ar-arre a greeat asset to this country
+
+- Bongbong marcos`,
+      "Bonbon": `Woof woof woof!
+
+woof woof woof woof woof woof woof woof woof woof woof woof woof woof woof woof woof woof woof woof woof woof woof woof woof woof woof woof woof woof woof woof woof woof woof woof woof woof woof woof woof woof woof woof woof woof woof woof woof woof 
+
+WOOF WOOF WOOF!!!!!
+
+-bon bon`,
+      "Dino": `Dino roar roar roar!!!! 
+      
+      Dino roar roar roar! Princess left dino alone roar roar roar! ROROROR OOROAORROAR GROARRRRRRRR RRRRRRRRRRRR RRRRRRR
+
+- Dino`,
+"Hannes": `Happiest birthday to my katomboy!
+
+Sana aware ka kung gaano mo napapagaan yung mood sa room palagi. Thankful kami na sa FEU ka lumipat at naging kaibigan ka namin. Enjoy your day!
+`,
+
+"Miguel": `Happy Birthday Thursday,
+
+Im really glad na mas nakilala kita ng buo ngayon nag 4th yr na tayo. Ikaw yung isa sa mga kaibigan ko na masasabihan ko talaga ng problema at malalapitan ko talaga sa lowest ko. Salamat sa pag aya sakin kung saan saan sidequest bro, binuo mo/niyo talaga college life ko ang dami ko natutuhan about life because of you guys sobrang thankful ako for this year na nakilala kayo. Wish ko lang talaga na tumagal friendship natin (Harmfoolz) at maging successful tayong lahat, lam mo yun pag tanda natin tatawanan na lng natin lahat ng ginawa natin nung college HAHAHAHAHA. Ayun lang bro enjoy your day, Love you Aliyah ingat ka palagi`,
+
+      "Sean": `happy birthday thursday!
+      
+    salamat sa pagpadpad sa piyu, nadagdagan ng isa pang rafael buhay ko! akala ko masaya na ako sa mga random and normal days ko dahil sa mga banat ni raf, mas may isasaya pa pala pagdating mo. always grateful sa pagdating mo sa buhay ko bro. wag ka magsawa kasi sasabihin ko lagi sayo yon kasi deserve mo marinig yun lagi-lagi hihi. salamat for meeting me in the middle of nowhere noong mga araw na naghahanap ako ng member sa capstone, at ikaw key member na hinahanap ko, both tayo clueless na dun pala magsisimula tropahan natin at magg-grow, hanggang sa nandito na tayo kung san tayo ngayon.
+
+sobrang naa-appreciate ko yung pagiging dynamic mo, kasama kita sa tawanan, sa hirap (?), pero nandyan ka rin tuwing kailangan ko ng katulong sa capstone HAHAHAHAHAHA kung totoo ang next life, sana tropa pa rin tayo para masaya lang me hihi. gusto kong maka-experience ng another lifetime with you bro! 
+
+let’s be happy sa mga susunod pa na panahon na pagsasamahin tayo ng mga batang tayo! happy birthday brother! forever grateful!
+`
+
+    };
+
+    function buildDefaultFriends(folderPrefix = "") {
+      const orderedNames = [
+        ...TOP_INVITORS,
+        ...shuffleArray(MIDDLE_NAMES),
+        ...FINAL_NAMES
+      ];
+
+      return orderedNames.map((name) => ({
+        name,
+        photo: buildLocalPhotoPath(name, folderPrefix),
+        message: CUSTOM_MESSAGES[name]
+          ? CUSTOM_MESSAGES[name]
+          : `Happy Birthday, ${name === "Bong Bong Marcos" ? "Birthday Queen" : "darling"}! Wishing you the sweetest celebration on December 2, 2026—from ${name} with so much love!`
+      }));
+    }
+
     const DEFAULT_INVITORS = [
       "Patricia Ann",
       "Kenneth Martin",
@@ -634,36 +895,20 @@
     ];
 
     const DEFAULT_DATA = {
-      celebrantName: "The Birthday Queen",
+      celebrantName: "Aliyah Thursday",
       date: "December 2, 2026",
       attire: "Strictly Pajamas",
       time: "Right Now.",
+      photoFolder: "",
       invitors: [...DEFAULT_INVITORS],
-      friends: [
-        { name: "Patricia Ann", photo: "https://images.unsplash.com/photo-1524504388940-b1c1722653e1?auto=format&fit=crop&w=600&q=80", message: "Happy Birthday to the girl who makes even running late look like a Parisian editorial! Put on your cutest PJs, darling—we're literally outside!" },
-        { name: "Kenneth Martin", photo: "https://images.unsplash.com/photo-1517841905240-472988babdf9?auto=format&fit=crop&w=600&q=80", message: "Another year wiser, icons-only energy, and we're outside waiting! Thank you for always bringing the best vibes to the squad. Happy Birthday!" },
-        { name: "Sean Andrei", photo: "https://images.unsplash.com/photo-1529626455594-4ff0802cfb7e?auto=format&fit=crop&w=600&q=80", message: "Surprise!! Did you really think we'd let December 2 pass without kidnapping you in your pajamas? Open the door, we're outside!" },
-        { name: "Rafael Ryan", photo: "https://images.unsplash.com/photo-1488426862026-3ee34a7d66df?auto=format&fit=crop&w=600&q=80", message: "This photo lives rent-free in the group chat. Wishing you a year filled with spontaneous laughs, good food, and zero stress. Happy Birthday!" },
-        { name: "Miguel Joseph", photo: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=600&q=80", message: "To the undisputed star of our circle: happy birthday! May your coffee always be iced and your pajamas always matching. See you outside!" },
-        { name: "Jan Rommel", photo: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=600&q=80", message: "Look at this icon! So grateful for every late-night talk and uncontrollable laughing fit with you. Now hurry up and open the door!" },
-        { name: "Jill Valentine", photo: "https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&w=600&q=80", message: "Happy birthday gorgeous! You deserve the absolute world today and every day. We brought treats and we're outside—come out!" },
-        { name: "Jorich Tan", photo: "https://images.unsplash.com/photo-1531746020798-e6953c6e8e04?auto=format&fit=crop&w=600&q=80", message: "Serving effortless grace in every single photo I have of you! Stop reading and let us in before we start celebrating without you!" },
-        { name: "Camille", photo: "https://images.unsplash.com/photo-1519699047748-de8e457a634e?auto=format&fit=crop&w=600&q=80", message: "Even though I couldn't make it tonight, I'm sending you the biggest birthday hug from afar! Cheers to another iconic year!" },
-        { name: "Sophia", photo: "https://images.unsplash.com/photo-1524250502761-1ac6f2e30d43?auto=format&fit=crop&w=600&q=80", message: "So sad to miss tonight's pajama ambush, but you know I'm celebrating you in spirit! Happy Birthday to our favorite person!" },
-        { name: "Hannah", photo: "https://images.unsplash.com/photo-1502823403499-6ccfcf4fb453?auto=format&fit=crop&w=600&q=80", message: "I scrolled through 400 photos of you to pick this one—you're dangerously photogenic. Have the sweetest night with the crew!" },
-        { name: "Chloe", photo: "https://images.unsplash.com/photo-1514315384763-ba401779410f?auto=format&fit=crop&w=600&q=80", message: "Happy Birthday to the main character! Wish I could be there tonight, saving our catch-up date soon. Love you endlessly!" },
-        { name: "Bianca", photo: "https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=600&q=80", message: "Life is infinitely brighter and funnier with you in it. Sending all my love on December 2—enjoy your surprise!" },
-        { name: "Isabella", photo: "https://images.unsplash.com/photo-1521119989659-a83eee488004?auto=format&fit=crop&w=600&q=80", message: "Hope your pajamas are ready for their red-carpet debut! Wishing you the happiest, coziest birthday celebration!" },
-        { name: "Gabrielle", photo: "https://images.unsplash.com/photo-1529139574466-a303027c1d8b?auto=format&fit=crop&w=600&q=80", message: "Wishing the happiest birthday to the kindest, wittiest soul I know. Here's to making unforgettable memories tonight!" },
-        { name: "Mia", photo: "https://images.unsplash.com/photo-1508214751196-bcfd4ca60f91?auto=format&fit=crop&w=600&q=80", message: "You age like fine champagne—classy, bubbly, and always the life of the party. Happy Birthday bestie!" },
-        { name: "Clarissa", photo: "https://images.unsplash.com/photo-1513956589380-bad6acb9b9d4?auto=format&fit=crop&w=600&q=80", message: "Number 17 checking in with love from afar! Have the absolute best time tonight—we'll celebrate together soon!" }
-      ]
+      friends: buildDefaultFriends("")
     };
 
+    const STORAGE_KEY = 'bday_surprise_coquette_v15';
     let EMBEDDED_DATA = null; // Automatically populated on Netlify HTML download
     let storedState = null;
     try {
-      storedState = JSON.parse(localStorage.getItem('bday_surprise_coquette_v2'));
+      storedState = JSON.parse(localStorage.getItem(STORAGE_KEY));
     } catch (e) {
       storedState = null;
     }
@@ -674,19 +919,75 @@
 
     let openedIndices = new Set();
     let currentModalIndex = 0;
-    let currentRevealStep = 1; // 1 = Plot Twist, 2 = Date & Pajamas, 3 = Ambush & 8 Confirmed Invitors
+    let currentRevealStep = 1;
 
     document.addEventListener('DOMContentLoaded', () => {
-      lucide.createIcons();
+      if (typeof window.lucide !== 'undefined') {
+        lucide.createIcons();
+      }
       initInteractivePetals();
       renderApp();
     });
 
+    function extractGoogleDriveId(url) {
+      if (!url) return null;
+      const trimmed = url.trim();
+      const fileMatch = trimmed.match(/drive\.google\.com\/file\/d\/([a-zA-Z0-9_-]+)/);
+      if (fileMatch) return fileMatch[1];
+      const openMatch = trimmed.match(/drive\.google\.com\/(?:open|uc|thumbnail)\?[^#]*id=([a-zA-Z0-9_-]+)/);
+      if (openMatch) return openMatch[1];
+      return null;
+    }
+
+    function normalizePhotoUrl(url) {
+      if (!url) return '';
+      const trimmed = url.trim();
+      const driveId = extractGoogleDriveId(trimmed);
+      if (driveId) {
+        return `https://drive.google.com/thumbnail?id=${driveId}&sz=w1000`;
+      }
+      return trimmed;
+    }
+
+    function handlePhotoFallback(imgEl, labelName) {
+      const currentSrc = imgEl.src || '';
+      const driveId = extractGoogleDriveId(currentSrc);
+      if (driveId && !imgEl.dataset.fallbackStage) {
+        imgEl.dataset.fallbackStage = 'lh3';
+        imgEl.src = `https://lh3.googleusercontent.com/d/${driveId}`;
+        return;
+      }
+
+      const candidates = getLocalPhotoCandidates(labelName, appState.photoFolder || '');
+      const currentIdx = Number(imgEl.dataset.extAttempt || 0);
+      const nextIdx = currentIdx + 1;
+
+      if (nextIdx < candidates.length) {
+        imgEl.dataset.extAttempt = String(nextIdx);
+        imgEl.src = candidates[nextIdx];
+        return;
+      }
+
+      imgEl.onerror = null;
+      imgEl.src = `https://placehold.co/600x500/F4D6DC/5E1F2E?text=${encodeURIComponent(labelName || 'Friend')}`;
+    }
+
+    function formatLetterParagraphs(rawText) {
+      const text = (rawText || '').trim();
+      if (!text) return '<p>"Happy Birthday!"</p>';
+      const blocks = text.split(/\n\s*\n/).map(p => p.trim()).filter(Boolean);
+      return blocks.map((para, idx) => {
+        const formatted = escapeHTML(para).replace(/\n/g, '<br/>');
+        if (idx === 0 && blocks.length > 1) {
+          return `<p class="font-serif italic text-xl sm:text-2xl text-cherry-800 font-medium">${formatted}</p>`;
+        }
+        return `<p>${formatted}</p>`;
+      }).join('');
+    }
+
     function renderApp() {
-      // Envelope Addressee
       document.getElementById('cover-celebrant-name').textContent = appState.celebrantName || "The Birthday Queen";
 
-      // Update Dynamic Gallery Title & Modal Count
       const totalWishers = appState.friends.length;
       const galleryTitle = document.getElementById('gallery-main-title');
       if (galleryTitle) {
@@ -699,19 +1000,18 @@
         modalTotalLabel.textContent = totalWishers;
       }
 
-      // Progressive Card Step
       renderRevealStep();
 
-      // Screen 3: Lace & Ribbon Polaroid Keepsake Cards
       const grid = document.getElementById('friends-grid');
       grid.innerHTML = appState.friends.map((friend, idx) => {
         const isRead = openedIndices.has(idx);
         const tiltClass = idx % 3 === 0 ? '-rotate-1' : (idx % 3 === 1 ? 'rotate-1' : 'rotate-0');
+        const resolvedPhoto = normalizePhotoUrl(friend.photo || buildLocalPhotoPath(friend.name, appState.photoFolder || ''));
+        const safeNameAttr = escapeHTML(friend.name || `Friend ${idx + 1}`).replace(/'/g, '&#39;');
         return `
           <div onclick="openGreetingModal(${idx})" role="button" tabindex="0"
                class="group cursor-pointer bg-porcelain-50 p-3 pb-5 shadow-polaroid border ${isRead ? 'border-cherry-700/60 bg-porcelain-100' : 'border-ballet-300'} transition-all duration-300 hover:-translate-y-1.5 hover:rotate-0 hover:shadow-coquette relative ${tiltClass}">
             
-            <!-- Dainty Corner Ribbon Accent -->
             <div class="absolute -top-2.5 left-1/2 -translate-x-1/2 z-20 pointer-events-none">
               <svg class="w-9 h-5 text-cherry-800 drop-shadow-2xs" viewBox="0 0 120 60" fill="none" xmlns="http://www.w3.org/2000/svg">
                 <path d="M58 26 C42 8, 12 10, 16 28 C19 41, 44 36, 58 28" fill="#5E1F2E"/>
@@ -722,15 +1022,14 @@
               </svg>
             </div>
 
-            <!-- Photo Frame with Dotted Lace Inner Edge -->
             <div class="relative aspect-[4/5] overflow-hidden bg-ballet-100 mb-3.5 border border-dotted border-ballet-300">
-              <img src="${friend.photo}" alt="Memory submitted by ${escapeHTML(friend.name)}"
-                   onerror="this.src='https://placehold.co/400x500/F4D6DC/5E1F2E?text=${encodeURIComponent(friend.name || 'Friend')}'"
+              <img src="${resolvedPhoto}" alt="Memory submitted by ${escapeHTML(friend.name)}"
+                   data-ext-attempt="0"
+                   onerror="handlePhotoFallback(this, '${safeNameAttr}')"
                    class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105" />
               
               <div class="absolute inset-0 bg-gradient-to-t from-cherry-950/65 via-transparent to-transparent opacity-75 group-hover:opacity-90 transition"></div>
               
-              <!-- Number & Status Pill -->
               <div class="absolute top-2.5 left-2.5">
                 <span class="px-2 py-0.5 rounded-full text-[10px] font-serif tracking-widest bg-porcelain-50/95 text-cherry-800 border border-ballet-300">
                   ${String(idx + 1).padStart(2, '0')}
@@ -744,16 +1043,14 @@
                 }
               </div>
 
-              <!-- Subtle Bottom Cue -->
               <div class="absolute bottom-2.5 left-3 right-3 flex items-center justify-between text-porcelain-50 text-[10px] uppercase tracking-[0.18em]">
                 <span>Tap to read</span>
                 <span>&rarr;</span>
               </div>
             </div>
 
-            <!-- Polaroid Signature -->
             <div class="text-center px-1">
-              <span class="text-[9px] uppercase tracking-[0.25em] text-cherry-700 font-semibold block mb-0.5">Submitted By</span>
+              <span class="text-[9px] uppercase tracking-[0.25em] text-cherry-700 font-semibold block mb-0.5">FROM</span>
               <h3 class="font-serif italic text-lg sm:text-xl font-medium text-cherry-800 truncate group-hover:text-cherry-950 transition">
                 ${escapeHTML(friend.name || `Friend ${idx + 1}`)}
               </h3>
@@ -763,27 +1060,36 @@
       }).join('');
 
       updateReadCounter();
-      lucide.createIcons();
+      if (typeof window.lucide !== 'undefined') {
+        lucide.createIcons();
+      }
     }
 
-    // =========================================================
-    // PROGRESSIVE TAP-TO-REVEAL COQUETTE INVITATION LOGIC
-    // =========================================================
     function openEnvelope() {
       const wrapper = document.getElementById('envelope-wrapper');
-      wrapper.classList.add('envelope-opened');
+      if (wrapper) {
+        wrapper.classList.add('envelope-opened');
+      }
       triggerConfettiBurst(35);
       setTimeout(() => {
         currentRevealStep = 1;
         goToScreen(2);
-        document.getElementById('replay-envelope-btn').classList.remove('hidden');
-        setTimeout(() => wrapper.classList.remove('envelope-opened'), 600);
+        const replayBtn = document.getElementById('replay-envelope-btn');
+        if (replayBtn) {
+          replayBtn.classList.remove('hidden');
+        }
+        if (wrapper) {
+          setTimeout(() => wrapper.classList.remove('envelope-opened'), 600);
+        }
       }, 550);
     }
 
     function replayEnvelope() {
       currentRevealStep = 1;
-      document.getElementById('replay-envelope-btn').classList.add('hidden');
+      const replayBtn = document.getElementById('replay-envelope-btn');
+      if (replayBtn) {
+        replayBtn.classList.add('hidden');
+      }
       goToScreen(1);
     }
 
@@ -792,9 +1098,9 @@
       const actionArea = document.getElementById('reveal-action-area');
       const stepLabel = document.getElementById('step-counter-label');
 
-      // Update Pearl Progress Dots
       [1, 2, 3].forEach(i => {
         const dot = document.getElementById(`dot-${i}`);
+        if (!dot) return;
         if (i === currentRevealStep) {
           dot.className = 'w-2.5 h-2.5 rounded-full bg-cherry-800 ring-4 ring-ballet-200 transition-all duration-300';
         } else if (i < currentRevealStep) {
@@ -807,15 +1113,14 @@
       stepLabel.textContent = `${currentRevealStep} of 3`;
 
       if (currentRevealStep === 1) {
-        // STAGE 1: CLAUSE I — THE PLOT TWIST
         stage.innerHTML = `
           <div class="reveal-animate max-w-md mx-auto">
             <p class="text-[10px] uppercase tracking-[0.28em] font-semibold text-cherry-700 mb-4">
               Clause I &bull; Private Summons
             </p>
             <h2 class="font-serif text-3xl sm:text-4xl font-medium text-cherry-800 leading-snug mb-5">
-              Plot twist: You are formally invited&hellip; <br/>
-              <span class="italic text-cherry-900 font-semibold">to your own birthday.</span>
+              You are invited <br/>
+              <span class="italic text-cherry-900 font-semibold">to your own birthday!</span>
             </h2>
             <div class="pearl-divider my-5">
               <span class="pearl-bead"></span>
@@ -823,7 +1128,7 @@
               <span class="pearl-bead"></span>
             </div>
             <p class="font-cormorant italic text-xl sm:text-2xl text-cherry-800/90 leading-relaxed">
-              "No outfits to stress over. No plans to figure out. Just step outside and let's celebrate."
+              "Everything is already taken care of—just bring yourself and let's celebrate your day."
             </p>
           </div>
         `;
@@ -834,7 +1139,6 @@
           </button>
         `;
       } else if (currentRevealStep === 2) {
-        // STAGE 2: CLAUSE II — DATE & ATTIRE
         stage.innerHTML = `
           <div class="reveal-animate max-w-md mx-auto">
             <p class="text-[10px] uppercase tracking-[0.28em] font-semibold text-cherry-700 mb-2">
@@ -852,7 +1156,7 @@
                 ${escapeHTML(appState.attire)}
               </h2>
               <p class="font-cormorant italic text-lg sm:text-xl text-cherry-800/90 leading-relaxed">
-                "Silk sets, oversized tees, fuzzy slippers&mdash;anything red-carpet ready is strictly forbidden. Comfort is mandatory tonight."
+                No dressing up tonight&mdash;just slip into your softest pajamas and cute slippers."
               </p>
             </div>
           </div>
@@ -864,7 +1168,6 @@
           </button>
         `;
       } else if (currentRevealStep === 3) {
-        // STAGE 3: THE AMBUSH ("RIGHT NOW") + ONLY THE 8 CONFIRMED INVITORS OUTSIDE
         const confirmedInvitors = (appState.invitors && appState.invitors.length > 0)
           ? appState.invitors
           : DEFAULT_INVITORS;
@@ -881,10 +1184,9 @@
               Time: <span class="italic text-cherry-900">${escapeHTML(appState.time)}</span>
             </h2>
             <p class="font-cormorant italic text-xl sm:text-2xl text-cherry-900 leading-snug mb-5">
-              "Put down your hairbrush, grab your phone, and peek outside&mdash;your ${confirmedInvitors.length} invitors are already waiting at your door."
+              "Pause from everything for a moment, slip into your pajamas, and get ready &mdash;your ${confirmedInvitors.length} invitors are already waiting for you."
             </p>
 
-            <!-- Ribbon-Framed Roll-Call of the 8 Confirmed Invitors -->
             <div class="border border-dotted border-ballet-400 rounded-sm py-4 px-3.5 bg-porcelain-100 text-center">
               <span class="text-[9px] uppercase tracking-[0.28em] font-bold text-cherry-700 block mb-2.5">
                 Your ${confirmedInvitors.length} Invitors Waiting Outside
@@ -944,9 +1246,6 @@
       }
     }
 
-    // =========================================================
-    // 17 FRIENDS LETTER MODAL LOGIC
-    // =========================================================
     function openGreetingModal(index) {
       currentModalIndex = index;
       const friend = appState.friends[index];
@@ -959,13 +1258,19 @@
       const card = document.getElementById('greeting-modal-card');
 
       const photoEl = document.getElementById('modal-photo');
-      photoEl.src = friend.photo;
+      delete photoEl.dataset.fallbackStage;
+      photoEl.dataset.extAttempt = '0';
+      photoEl.src = normalizePhotoUrl(friend.photo || buildLocalPhotoPath(friend.name, appState.photoFolder || ''));
       photoEl.onerror = function() {
-        this.src = `https://placehold.co/600x500/F4D6DC/5E1F2E?text=${encodeURIComponent(friend.name)}`;
+        handlePhotoFallback(this, friend.name);
       };
       document.getElementById('modal-friend-name').textContent = friend.name;
       document.getElementById('modal-index-badge').textContent = `${String(index + 1).padStart(2, '0')} / ${appState.friends.length}`;
-      document.getElementById('modal-message').textContent = `"${friend.message}"`;
+      const messageContainer = document.getElementById('modal-message');
+      messageContainer.innerHTML = formatLetterParagraphs(friend.message);
+      if (messageContainer.parentElement) {
+        messageContainer.parentElement.scrollTop = 0;
+      }
 
       modal.classList.remove('hidden');
       modal.classList.add('flex');
@@ -1001,7 +1306,6 @@
       }
     }
 
-    // Host Toolbar Toggle ("Guest View")
     function hideToolbarForSurprise() {
       document.getElementById('host-toolbar').classList.add('hidden');
       document.getElementById('restore-toolbar-btn').classList.remove('hidden');
@@ -1013,9 +1317,6 @@
       document.getElementById('restore-toolbar-btn').classList.add('hidden');
     }
 
-    // =========================================================
-    // CUSTOMIZER & NETLIFY STANDALONE HTML EXPORTER
-    // =========================================================
     let draftFriends = [];
 
     function openCustomizer() {
@@ -1024,6 +1325,7 @@
       document.getElementById('input-attire').value = appState.attire;
       document.getElementById('input-time').value = appState.time;
       document.getElementById('input-invitors').value = (appState.invitors || DEFAULT_INVITORS).join('\n');
+      document.getElementById('input-photo-folder').value = appState.photoFolder || '';
 
       draftFriends = JSON.parse(JSON.stringify(appState.friends));
       renderCustomizerFriendsList();
@@ -1037,11 +1339,20 @@
       const countEl = document.getElementById('customizer-wisher-count');
       if (countEl) countEl.textContent = draftFriends.length;
 
+      const folderPrefix = document.getElementById('input-photo-folder')
+        ? document.getElementById('input-photo-folder').value.trim()
+        : (appState.photoFolder || '');
+
       const listContainer = document.getElementById('customizer-friends-list');
-      listContainer.innerHTML = draftFriends.map((friend, idx) => `
+      listContainer.innerHTML = draftFriends.map((friend, idx) => {
+        const previewSrc = normalizePhotoUrl(friend.photo || buildLocalPhotoPath(friend.name, folderPrefix));
+        const safeNameAttr = escapeHTML(friend.name || `Friend ${idx + 1}`).replace(/'/g, '&#39;');
+        return `
         <div class="p-4 bg-white border border-ballet-200 grid grid-cols-1 sm:grid-cols-12 gap-3 items-start relative">
           <div class="sm:col-span-3 flex flex-col items-center gap-2">
-            <img id="preview-img-${idx}" src="${friend.photo}" class="w-20 h-24 object-cover border border-ballet-300 bg-ballet-100" />
+            <img id="preview-img-${idx}" src="${previewSrc}" data-ext-attempt="0"
+                 onerror="handlePhotoFallback(this, '${safeNameAttr}')"
+                 class="w-20 h-24 object-cover border border-ballet-300 bg-ballet-100" />
             <label class="cursor-pointer inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-porcelain-100 hover:bg-ballet-100 border border-ballet-300 text-[11px] font-medium text-cherry-800 transition">
               <i data-lucide="upload" class="w-3 h-3"></i>
               <span>Upload Photo</span>
@@ -1060,45 +1371,73 @@
                 </button>
               ` : ''}
             </div>
-            <textarea id="edit-msg-${idx}" rows="2" placeholder="Write birthday message for her..."
+            <textarea id="edit-msg-${idx}" rows="5" placeholder="Write birthday message for her..."
                       onchange="syncDraftFromInputs()"
                       class="w-full px-3 py-1.5 border border-ballet-300 text-xs sm:text-sm focus:outline-none focus:border-cherry-800">${escapeHTML(friend.message)}</textarea>
-            <input type="text" id="edit-photo-url-${idx}" value="${friend.photo.startsWith('data:') ? '' : escapeHTML(friend.photo)}" placeholder="Or paste an image URL..."
-                   onchange="document.getElementById('preview-img-${idx}').src = this.value; syncDraftFromInputs();"
+            <input type="text" id="edit-photo-url-${idx}" value="${friend.photo.startsWith('data:') ? '' : escapeHTML(friend.photo)}" placeholder="Local filename (e.g., ${escapeHTML(buildLocalPhotoPath(friend.name, folderPrefix))}) or paste URL..."
+                   onchange="const norm = normalizePhotoUrl(this.value); const img = document.getElementById('preview-img-${idx}'); delete img.dataset.fallbackStage; img.dataset.extAttempt='0'; img.src = norm; syncDraftFromInputs();"
                    class="w-full px-3 py-1 border border-ballet-200 text-[11px] text-cherry-800/70 focus:outline-none focus:border-cherry-800" />
           </div>
         </div>
-      `).join('');
+      `;
+      }).join('');
 
-      lucide.createIcons();
+      if (typeof window.lucide !== 'undefined') {
+        lucide.createIcons();
+      }
     }
 
     function syncDraftFromInputs() {
+      const folderPrefix = document.getElementById('input-photo-folder')
+        ? document.getElementById('input-photo-folder').value.trim()
+        : (appState.photoFolder || '');
+
       draftFriends = draftFriends.map((friend, idx) => {
         const nameEl = document.getElementById(`edit-name-${idx}`);
         const msgEl = document.getElementById(`edit-msg-${idx}`);
         const urlEl = document.getElementById(`edit-photo-url-${idx}`);
         const previewEl = document.getElementById(`preview-img-${idx}`);
+        const updatedName = nameEl ? (nameEl.value.trim() || `Friend ${idx + 1}`) : friend.name;
         let finalPhoto = friend.photo;
         if (previewEl && previewEl.dataset.uploaded) {
           finalPhoto = previewEl.dataset.uploaded;
         } else if (urlEl && urlEl.value.trim()) {
-          finalPhoto = urlEl.value.trim();
+          finalPhoto = normalizePhotoUrl(urlEl.value.trim());
+        } else {
+          finalPhoto = buildLocalPhotoPath(updatedName, folderPrefix);
         }
         return {
-          name: nameEl ? (nameEl.value.trim() || `Friend ${idx + 1}`) : friend.name,
+          name: updatedName,
           message: msgEl ? (msgEl.value.trim() || "Happy Birthday!") : friend.message,
           photo: finalPhoto
         };
       });
     }
 
+    function rerandomizeAdditionalWishers() {
+      syncDraftFromInputs();
+      if (draftFriends.length <= 9) {
+        showToast("Not enough middle entries to shuffle.");
+        return;
+      }
+      const head = draftFriends.slice(0, 7);
+      const middle = shuffleArray(draftFriends.slice(7, draftFriends.length - 2));
+      const tail = draftFriends.slice(draftFriends.length - 2);
+      draftFriends = [...head, ...middle, ...tail];
+      renderCustomizerFriendsList();
+      showToast("Re-randomized the middle friends (Bonbon & Dino stay last).");
+    }
+
     function addWisherRow() {
       syncDraftFromInputs();
+      const folderPrefix = document.getElementById('input-photo-folder')
+        ? document.getElementById('input-photo-folder').value.trim()
+        : (appState.photoFolder || '');
       const nextNum = draftFriends.length + 1;
+      const defaultName = `Friend ${nextNum}`;
       draftFriends.push({
-        name: `Friend ${nextNum}`,
-        photo: "https://images.unsplash.com/photo-1524504388940-b1c1722653e1?auto=format&fit=crop&w=600&q=80",
+        name: defaultName,
+        photo: buildLocalPhotoPath(defaultName, folderPrefix),
         message: "Happy Birthday to the sweetest soul! Wishing you endless joy today and always."
       });
       renderCustomizerFriendsList();
@@ -1159,21 +1498,31 @@
         .split(/[\n,]+/)
         .map(s => s.trim())
         .filter(Boolean);
+      const folderPrefix = document.getElementById('input-photo-folder').value.trim();
+
+      const updatedFriends = draftFriends.map(friend => {
+        const isDefaultPattern = !friend.photo || (!friend.photo.startsWith('data:') && !/^https?:\/\//i.test(friend.photo));
+        return {
+          ...friend,
+          photo: isDefaultPattern ? buildLocalPhotoPath(friend.name, folderPrefix) : friend.photo
+        };
+      });
 
       return {
         celebrantName: document.getElementById('input-celebrant').value.trim() || "The Birthday Queen",
         date: document.getElementById('input-date').value.trim() || "December 2, 2026",
         attire: document.getElementById('input-attire').value.trim() || "Strictly Pajamas",
         time: document.getElementById('input-time').value.trim() || "Right Now.",
+        photoFolder: folderPrefix,
         invitors: parsedInvitors.length > 0 ? parsedInvitors : [...DEFAULT_INVITORS],
-        friends: draftFriends
+        friends: updatedFriends
       };
     }
 
     function saveCustomizations() {
       appState = collectFormState();
       try {
-        localStorage.setItem('bday_surprise_coquette_v2', JSON.stringify(appState));
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
       } catch (e) {
         console.warn("Storage quota exceeded, keeping in active memory.");
       }
@@ -1183,12 +1532,12 @@
     }
 
     function resetToDefaults() {
-      localStorage.removeItem('bday_surprise_coquette_v2');
+      localStorage.removeItem(STORAGE_KEY);
       appState = JSON.parse(JSON.stringify(DEFAULT_DATA));
       openedIndices.clear();
       renderApp();
       openCustomizer();
-      showToast("Reset to default copy.");
+      showToast("Reset to default hierarchy & local photo filenames.");
     }
 
     function exportForNetlify() {
@@ -1215,9 +1564,6 @@
       showToast("Downloaded standalone index.html for Netlify Drop.");
     }
 
-    // =========================================================
-    // INTERACTIVE FLOATING, SWIRLING & TAP-TO-BLOOM PETAL CANVAS
-    // =========================================================
     function initInteractivePetals() {
       const canvas = document.getElementById('petal-bg-canvas');
       if (!canvas) return;
@@ -1283,7 +1629,6 @@
       const ambientCount = Math.min(34, Math.max(18, Math.floor(width / 38)));
       const petals = Array.from({ length: ambientCount }, () => createPetal());
 
-      // Tap / Click anywhere to bloom extra drifting petals
       window.addEventListener('pointerdown', e => {
         for (let i = 0; i < 8; i++) {
           petals.push(createPetal(e.clientX, e.clientY, true));
@@ -1306,12 +1651,10 @@
           const p = petals[i];
           p.swayPhase += p.swaySpeed;
 
-          // Gentle natural drift + sinusoidal flutter
           p.x += p.vx + Math.sin(p.swayPhase) * 0.45;
           p.y += p.vy;
           p.rotation += p.vRot;
 
-          // Interactive cursor/touch wind swirl
           const dx = p.x - pointer.x;
           const dy = p.y - pointer.y;
           const dist = Math.hypot(dx, dy);
@@ -1323,7 +1666,6 @@
             p.vRot += (Math.random() - 0.5) * 0.02;
           }
 
-          // Dampen extra velocity back toward calm float
           p.vx *= 0.95;
           if (p.isBurst) {
             p.vy = p.vy * 0.96 + 0.03;
@@ -1334,7 +1676,6 @@
             }
           } else {
             p.vy = p.vy * 0.96 + 0.025;
-            // Wrap ambient petals smoothly around screen edges
             if (p.y > height + 20) {
               p.y = -18;
               p.x = Math.random() * width;
@@ -1360,11 +1701,9 @@
       animatePetals();
     }
 
-    // =========================================================
-    // ROSE PETAL & SILK RIBBON CONFETTI ENGINE
-    // =========================================================
     function triggerConfettiBurst(count = 35) {
       const canvas = document.getElementById('confetti-canvas');
+      if (!canvas) return;
       const ctx = canvas.getContext('2d');
       canvas.width = window.innerWidth;
       canvas.height = window.innerHeight;
@@ -1418,6 +1757,7 @@
 
     function showToast(msg) {
       const toast = document.getElementById('toast-msg');
+      if (!toast) return;
       document.getElementById('toast-text').textContent = msg;
       toast.classList.remove('opacity-0', 'translate-y-2');
       toast.classList.add('opacity-100', 'translate-y-0');
