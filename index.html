@@ -1,0 +1,1438 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Private Dispatch — For Your Eyes Only</title>
+  
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  
+  <!-- Google Fonts: Playfair Display, Cormorant Garamond, Plus Jakarta Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500;1,600;1,700&family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            serif: ['"Playfair Display"', 'Georgia', 'serif'],
+            cormorant: ['"Cormorant Garamond"', 'Georgia', 'serif'],
+            sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+          },
+          colors: {
+            porcelain: {
+              50: '#FFFDFB',
+              100: '#FDF6F7',
+              200: '#F9ECEE',
+            },
+            ballet: {
+              100: '#F8E5E9',
+              200: '#F4D6DC',
+              300: '#E5B4BF',
+              400: '#D492A1',
+              500: '#BC6E80',
+            },
+            cherry: {
+              700: '#7D2C3F',
+              800: '#5E1F2E',
+              900: '#42131E',
+              950: '#2A0B12',
+            },
+            pearl: {
+              100: '#F9F2F4',
+              200: '#EFE8E1',
+              300: '#DFD4C8',
+            }
+          },
+          boxShadow: {
+            'coquette': '0 26px 60px -14px rgba(94, 31, 46, 0.14), 0 4px 16px -4px rgba(229, 180, 191, 0.25)',
+            'envelope': '0 30px 68px -15px rgba(94, 31, 46, 0.22), 0 6px 20px -5px rgba(94, 31, 46, 0.08)',
+            'wax': '0 10px 24px -5px rgba(42, 11, 18, 0.48), inset 0 2px 4px rgba(255, 253, 251, 0.32), inset 0 -3px 6px rgba(42, 11, 18, 0.5)',
+            'polaroid': '0 14px 30px -10px rgba(94, 31, 46, 0.14), 0 2px 6px rgba(229, 180, 191, 0.22)',
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    /* Restricted Three-Tone Coquette Palette: Porcelain Ivory, Ballet Silk Blush & Cherry Velvet */
+    body {
+      background-color: #FFFDFB;
+      background-image: 
+        radial-gradient(circle at 15% 12%, rgba(244, 214, 220, 0.45) 0%, transparent 45%),
+        radial-gradient(circle at 85% 88%, rgba(244, 214, 220, 0.45) 0%, transparent 48%),
+        linear-gradient(180deg, #FFFDFB 0%, #FDF6F7 100%);
+      color: #5E1F2E;
+      overflow-x: hidden;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /* Fine Porcelain Stationery & Scalloped Lace Trim */
+    .porcelain-card {
+      background-color: #FFFDFB;
+      border: 1px solid #E5B4BF;
+      position: relative;
+    }
+
+    /* Scalloped Eyelet Lace Edge Framing */
+    .lace-frame {
+      position: relative;
+    }
+    .lace-frame::before {
+      content: "";
+      position: absolute;
+      inset: 8px;
+      border: 1.5px dotted #D492A1;
+      pointer-events: none;
+      z-index: 4;
+    }
+    .lace-frame::after {
+      content: "";
+      position: absolute;
+      inset: 13px;
+      border: 0.75px solid rgba(229, 180, 191, 0.7);
+      pointer-events: none;
+      z-index: 4;
+    }
+
+    /* Scalloped Top & Bottom Lace Border Strip */
+    .scalloped-lace-top {
+      height: 10px;
+      width: 100%;
+      background-image: radial-gradient(circle at 8px 10px, transparent 5px, #F4D6DC 5.5px, #F4D6DC 6.5px, transparent 7px);
+      background-size: 16px 10px;
+      background-repeat: repeat-x;
+    }
+    .scalloped-lace-bottom {
+      height: 10px;
+      width: 100%;
+      background-image: radial-gradient(circle at 8px 0px, transparent 5px, #F4D6DC 5.5px, #F4D6DC 6.5px, transparent 7px);
+      background-size: 16px 10px;
+      background-repeat: repeat-x;
+    }
+
+    /* Ballet-Slipper Silk Envelope */
+    .ballet-envelope {
+      background: linear-gradient(160deg, #F8E5E9 0%, #F4D6DC 55%, #ECC4CD 100%);
+      border: 1px solid #D492A1;
+    }
+
+    .envelope-flap-top {
+      transform-origin: top center;
+      transition: transform 0.9s cubic-bezier(0.32, 0.72, 0, 1);
+      background: linear-gradient(180deg, #FDF6F7 0%, #F2CFD6 100%);
+      filter: drop-shadow(0 6px 10px rgba(94, 31, 46, 0.1));
+    }
+    .envelope-opened .envelope-flap-top {
+      transform: rotateX(180deg);
+    }
+
+    /* Satin Ribbon Untie Transition */
+    .ribbon-band {
+      transition: opacity 0.55s ease, transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .envelope-opened .ribbon-band {
+      opacity: 0;
+      transform: scaleX(1.08);
+    }
+
+    /* Pearl-Rimmed Cherry-Crimson Wax Seal */
+    @keyframes gentleFloat {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-2px); }
+    }
+    .cherry-wax-seal {
+      background: radial-gradient(circle at 32% 28%, #8B3247 0%, #5E1F2E 62%, #42131E 100%);
+      border: 2.5px dotted #F9F2F4;
+      outline: 2px solid #5E1F2E;
+      animation: gentleFloat 3.8s infinite ease-in-out;
+    }
+
+    /* Pearl-Beaded Divider */
+    .pearl-divider {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+    .pearl-bead {
+      width: 5px;
+      height: 5px;
+      border-radius: 9999px;
+      background: radial-gradient(circle at 35% 35%, #FFFFFF 0%, #F9F2F4 65%, #D492A1 100%);
+      box-shadow: 0 1px 2px rgba(94, 31, 46, 0.22);
+    }
+    .pearl-bead-lg {
+      width: 7px;
+      height: 7px;
+      border-radius: 9999px;
+      background: radial-gradient(circle at 35% 35%, #FFFFFF 0%, #F9F2F4 60%, #D492A1 100%);
+      box-shadow: 0 1px 3px rgba(94, 31, 46, 0.28);
+    }
+
+    /* View & Clause Transitions */
+    .view-transition {
+      transition: opacity 0.6s cubic-bezier(0.22, 1, 0.36, 1), transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .view-hidden {
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(14px);
+      position: absolute;
+      inset: 0;
+      height: 0;
+      overflow: hidden;
+    }
+    .view-active {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translateY(0);
+      position: relative;
+    }
+
+    @keyframes clauseReveal {
+      from {
+        opacity: 0;
+        transform: translateY(10px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    .reveal-animate {
+      animation: clauseReveal 0.55s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 5px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #FDF6F7;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #E5B4BF;
+      border-radius: 9999px;
+    }
+  </style>
+</head>
+<body class="min-h-screen font-sans antialiased selection:bg-ballet-200 selection:text-cherry-900">
+
+  <!-- Interactive Floating & Swirling Rose Petal Background Canvas -->
+  <canvas id="petal-bg-canvas" class="fixed inset-0 pointer-events-none z-0"></canvas>
+
+  <!-- Rose Petal & Silk Ribbon Confetti Burst Canvas -->
+  <canvas id="confetti-canvas" class="fixed inset-0 pointer-events-none z-50"></canvas>
+
+  <!-- Discreet Top Editorial Bar (Organizer Controls) -->
+  <header id="host-toolbar" class="sticky top-0 z-40 px-4 sm:px-8 py-3 flex items-center justify-between bg-porcelain-50/90 backdrop-blur-md border-b border-ballet-200 transition-all duration-300">
+    <div class="flex items-center gap-2 text-[11px] uppercase tracking-[0.22em] font-medium text-cherry-800/80">
+      <span class="pearl-bead"></span>
+      <span id="toolbar-status">Coquette Private Edition &bull; Dec 2, 2026</span>
+    </div>
+    <div class="flex items-center gap-2">
+      <button onclick="openCustomizer()" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-medium bg-porcelain-100 hover:bg-ballet-100 text-cherry-800 border border-ballet-300 transition">
+        <i data-lucide="pen-line" class="w-3.5 h-3.5 text-cherry-700"></i>
+        <span>Customize Invitors &amp; Wishes</span>
+      </button>
+      <button onclick="hideToolbarForSurprise()" title="Hide bar before handing the screen to her" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium text-cherry-800/70 hover:text-cherry-900 hover:bg-ballet-100 transition">
+        <i data-lucide="eye-off" class="w-3.5 h-3.5"></i>
+        <span class="hidden sm:inline">Guest View</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Subtle Corner Restore Trigger when in Guest View -->
+  <button id="restore-toolbar-btn" onclick="showToolbar()" aria-label="Show organizer controls" class="hidden fixed bottom-4 right-4 z-30 p-2.5 rounded-full bg-porcelain-50/75 hover:bg-porcelain-50 text-cherry-800/40 hover:text-cherry-900 backdrop-blur-sm border border-ballet-300 transition opacity-40 hover:opacity-100">
+    <i data-lucide="sliders-horizontal" class="w-3.5 h-3.5"></i>
+  </button>
+
+  <!-- MAIN INTERACTIVE STAGE -->
+  <main class="relative z-10 max-w-5xl mx-auto px-4 sm:px-6 py-8 sm:py-12 min-h-[calc(100vh-54px)] flex flex-col justify-center">
+
+    <!-- =========================================================
+         STAGE 0: SEALED BALLET-PINK COQUETTE ENVELOPE (ZERO SPOILERS)
+    ========================================================== -->
+    <section id="screen-1" class="view-transition view-active w-full max-w-lg mx-auto">
+      <div id="envelope-wrapper" onclick="openEnvelope()" role="button" tabindex="0" aria-label="Tap to untie the ribbon and open your private dispatch"
+           class="group cursor-pointer select-none relative ballet-envelope shadow-envelope rounded-sm p-8 sm:p-12 text-center overflow-hidden transition-transform duration-500 hover:-translate-y-1 active:scale-[0.995]">
+        
+        <!-- Scalloped Eyelet Lace Inner Border -->
+        <div class="absolute inset-3 border border-dotted border-cherry-800/35 pointer-events-none z-10"></div>
+
+        <!-- Realistic Triangular Envelope Flap -->
+        <div class="envelope-flap-top absolute top-0 left-0 right-0 h-44 sm:h-48 pointer-events-none z-10"
+             style="clip-path: polygon(0 0, 100% 0, 50% 94%);">
+          <div class="w-full h-full border-b border-ballet-400/60"></div>
+        </div>
+
+        <!-- Diagonal Silk Fold Lines -->
+        <div class="absolute inset-0 pointer-events-none opacity-40"
+             style="background: linear-gradient(32deg, transparent 49.6%, rgba(212,146,161,0.55) 50%, transparent 50.4%), linear-gradient(-32deg, transparent 49.6%, rgba(212,146,161,0.55) 50%, transparent 50.4%);"></div>
+
+        <!-- Vertical & Horizontal Satin Ribbon Straps -->
+        <div class="ribbon-band absolute inset-y-0 left-1/2 -translate-x-1/2 w-5 bg-cherry-800/90 pointer-events-none z-15 shadow-sm border-x border-ballet-200/30"></div>
+        <div class="ribbon-band absolute inset-x-0 top-[44%] -translate-y-1/2 h-5 bg-cherry-800/90 pointer-events-none z-15 shadow-sm border-y border-ballet-200/30"></div>
+
+        <!-- Content Layered Over Envelope -->
+        <div class="relative z-20 pt-4 sm:pt-6">
+          
+          <!-- Fine-Line Satin Ribbon Bow Crest at Top -->
+          <div class="ribbon-band flex justify-center mb-2">
+            <svg class="w-24 h-12 text-cherry-800 drop-shadow-xs" viewBox="0 0 120 60" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M58 26 C42 8, 12 10, 16 28 C19 41, 44 36, 58 28" fill="#5E1F2E" stroke="#F9F2F4" stroke-width="1"/>
+              <path d="M62 26 C78 8, 108 10, 104 28 C101 41, 76 36, 62 28" fill="#5E1F2E" stroke="#F9F2F4" stroke-width="1"/>
+              <path d="M55 26 C42 17, 25 19, 26 27" stroke="#F4D6DC" stroke-width="1" stroke-linecap="round"/>
+              <path d="M65 26 C78 17, 95 19, 94 27" stroke="#F4D6DC" stroke-width="1" stroke-linecap="round"/>
+              <path d="M56 30 C46 42, 34 50, 24 56 L33 55 L37 59 C45 50, 53 40, 59 31" fill="#5E1F2E"/>
+              <path d="M64 30 C74 42, 86 50, 96 56 L87 55 L83 59 C75 50, 67 40, 61 31" fill="#5E1F2E"/>
+              <rect x="54" y="21" width="12" height="11" rx="4" fill="#42131E" stroke="#F9F2F4" stroke-width="1"/>
+            </svg>
+          </div>
+
+          <!-- Top Whisper-Soft Editorial Dispatch Label -->
+          <p class="inline-block px-3.5 py-1 bg-porcelain-50/95 border border-ballet-300 text-[10px] uppercase tracking-[0.26em] font-semibold text-cherry-800 mb-5">
+            Strictly Confidential &bull; Hand-Delivered
+          </p>
+
+          <!-- Pearl-Rimmed Cherry-Crimson Wax Seal -->
+          <div class="my-4 flex justify-center">
+            <div class="cherry-wax-seal w-28 h-28 sm:w-32 sm:h-32 rounded-full shadow-wax flex flex-col items-center justify-center relative transition-transform duration-300 group-hover:scale-105 px-2">
+              <span class="font-cormorant italic text-xl sm:text-2xl font-semibold text-porcelain-50 leading-tight">
+                For Your<br/>Eyes Only
+              </span>
+              <span class="w-8 h-px bg-ballet-200/50 my-1.5"></span>
+              <span class="text-[8px] uppercase tracking-[0.24em] text-ballet-200 font-semibold">
+                Tap to Untie
+              </span>
+            </div>
+          </div>
+
+          <!-- Addressee Card (Zero Spoilers!) -->
+          <div class="mt-7 bg-porcelain-50/95 backdrop-blur-xs border border-ballet-300 px-6 py-5 shadow-2xs relative">
+            <p class="text-[10px] uppercase tracking-[0.25em] text-cherry-700 font-semibold mb-1">
+              Addressed Solely To
+            </p>
+            <h1 id="cover-celebrant-name" class="font-serif italic text-2xl sm:text-3xl font-semibold text-cherry-800 mb-2">
+              Birthday Queen
+            </h1>
+            <div class="pearl-divider my-2.5">
+              <span class="pearl-bead"></span>
+              <span class="pearl-bead-lg"></span>
+              <span class="pearl-bead"></span>
+            </div>
+            <p class="font-cormorant italic text-lg sm:text-xl text-cherry-800/90 leading-snug">
+              "Tied with silk &amp; a touch of mischief. Untie the bow to discover what awaits."
+            </p>
+          </div>
+
+          <!-- Subtle Tap Cue -->
+          <p class="mt-6 text-[11px] uppercase tracking-[0.22em] font-semibold text-cherry-900/80 group-hover:text-cherry-950 transition flex items-center justify-center gap-2">
+            <span>Tap anywhere to untie ribbon</span>
+            <span class="transition-transform duration-300 group-hover:translate-x-1">&rarr;</span>
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         STAGE 1–3: PROGRESSIVE LACE-TRIMMED COQUETTE STATIONERY
+    ========================================================== -->
+    <section id="screen-2" class="view-transition view-hidden w-full max-w-xl mx-auto">
+      <div class="porcelain-card lace-frame shadow-coquette rounded-sm overflow-hidden">
+        
+        <!-- Scalloped Lace Top Trim -->
+        <div class="scalloped-lace-top"></div>
+
+        <div class="p-8 sm:p-12 text-center relative">
+          
+          <!-- Top Stationery Navigation & Ribbon Bow Progress -->
+          <div class="relative z-10 flex items-center justify-between mb-6">
+            <button onclick="prevRevealStep()" class="text-[11px] uppercase tracking-[0.2em] font-medium text-cherry-800/65 hover:text-cherry-900 transition">
+              &larr; Back
+            </button>
+
+            <!-- Dainty Satin Bow Crest -->
+            <svg class="w-16 h-8 text-cherry-800" viewBox="0 0 120 60" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M58 26 C42 8, 12 10, 16 28 C19 41, 44 36, 58 28" fill="#5E1F2E"/>
+              <path d="M62 26 C78 8, 108 10, 104 28 C101 41, 76 36, 62 28" fill="#5E1F2E"/>
+              <path d="M56 30 C46 42, 34 50, 24 56 L33 55 L37 59 C45 50, 53 40, 59 31" fill="#5E1F2E"/>
+              <path d="M64 30 C74 42, 86 50, 96 56 L87 55 L83 59 C75 50, 67 40, 61 31" fill="#5E1F2E"/>
+              <rect x="54" y="21" width="12" height="11" rx="4" fill="#42131E"/>
+            </svg>
+
+            <span class="text-[10px] uppercase tracking-[0.22em] font-semibold text-cherry-700">
+              <span id="step-counter-label">1 of 3</span>
+            </span>
+          </div>
+
+          <!-- Pearl-Beaded Step Tracker -->
+          <div class="relative z-10 flex items-center justify-center gap-3 mb-7" aria-label="Invitation reveal progress">
+            <span id="dot-1" class="w-2.5 h-2.5 rounded-full bg-cherry-800 ring-4 ring-ballet-200 transition-all duration-300"></span>
+            <span class="w-8 h-px bg-ballet-300"></span>
+            <span id="dot-2" class="w-2 h-2 rounded-full bg-ballet-300 transition-all duration-300"></span>
+            <span class="w-8 h-px bg-ballet-300"></span>
+            <span id="dot-3" class="w-2 h-2 rounded-full bg-ballet-300 transition-all duration-300"></span>
+          </div>
+
+          <!-- Dynamic Progressive Clause Stage -->
+          <div id="reveal-stage" class="relative z-10 min-h-[280px] sm:min-h-[310px] flex flex-col items-center justify-center">
+            <!-- Populated dynamically by renderRevealStep() -->
+          </div>
+
+          <!-- Bottom Satin Ribbon Action Control -->
+          <div id="reveal-action-area" class="relative z-10 mt-8 pt-6 border-t border-dotted border-ballet-300">
+            <!-- Populated dynamically by renderRevealStep() -->
+          </div>
+
+        </div>
+
+        <!-- Scalloped Lace Bottom Trim -->
+        <div class="scalloped-lace-bottom"></div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         STAGE 4: THE 17 BELOVED FRIENDS LACE & RIBBON GALLERY
+    ========================================================== -->
+    <section id="screen-3" class="view-transition view-hidden w-full">
+      
+      <!-- Top Editorial Navigation & Progress -->
+      <div class="flex flex-wrap items-center justify-between gap-3 mb-8 pb-4 border-b border-dotted border-ballet-300">
+        <button onclick="goToScreen(2, 3)" class="inline-flex items-center gap-2 text-xs uppercase tracking-[0.2em] font-semibold text-cherry-800 hover:text-cherry-950 transition">
+          <span>&larr; Return to Summons</span>
+        </button>
+
+        <div class="flex items-center gap-3">
+          <span class="text-[11px] uppercase tracking-[0.2em] text-cherry-800/75">Letters Unsealed</span>
+          <span id="read-progress-badge" class="px-3.5 py-1 rounded-full text-xs font-serif font-semibold bg-ballet-100 text-cherry-800 border border-ballet-300">
+            0 of 17
+          </span>
+        </div>
+      </div>
+
+      <!-- Gallery Coquette Header -->
+      <div class="text-center max-w-xl mx-auto mb-10">
+        <!-- Dainty Ribbon Bow Ornament -->
+        <div class="flex justify-center mb-2">
+          <svg class="w-16 h-8 text-cherry-800" viewBox="0 0 120 60" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M58 26 C42 8, 12 10, 16 28 C19 41, 44 36, 58 28" fill="#5E1F2E"/>
+            <path d="M62 26 C78 8, 108 10, 104 28 C101 41, 76 36, 62 28" fill="#5E1F2E"/>
+            <path d="M56 30 C46 42, 34 50, 24 56 L33 55 L37 59 C45 50, 53 40, 59 31" fill="#5E1F2E"/>
+            <path d="M64 30 C74 42, 86 50, 96 56 L87 55 L83 59 C75 50, 67 40, 61 31" fill="#5E1F2E"/>
+            <rect x="54" y="21" width="12" height="11" rx="4" fill="#42131E"/>
+          </svg>
+        </div>
+        <p class="text-[11px] uppercase tracking-[0.28em] font-semibold text-cherry-700 mb-2">
+          Cherished Keepsakes &bull; Exhibit A
+        </p>
+        <h2 id="gallery-main-title" class="font-serif italic text-3xl sm:text-5xl font-medium text-cherry-800 tracking-tight">
+          Seventeen Reasons We Adore You
+        </h2>
+        <div class="pearl-divider my-4">
+          <span class="pearl-bead"></span>
+          <span class="pearl-bead-lg"></span>
+          <span class="pearl-bead"></span>
+        </div>
+        <p class="font-cormorant italic text-xl sm:text-2xl text-cherry-800/90">
+          (From the 8 waiting outside &amp; the whole crew sending love from afar.)
+        </p>
+        <p class="text-xs text-cherry-800/70 mt-2 tracking-wide">
+          Tap any lace-framed photograph of you to untie the birthday note from the friend who submitted it.
+        </p>
+      </div>
+
+      <!-- Responsive Lace & Ribbon Polaroid Gallery of 17 Friends -->
+      <div id="friends-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-5 sm:gap-6 pb-14">
+        <!-- Rendered dynamically by JS -->
+      </div>
+
+      <!-- Closing Coquette Footnote -->
+      <div class="text-center pb-12">
+        <div class="inline-block porcelain-card lace-frame shadow-coquette max-w-md overflow-hidden">
+          <div class="scalloped-lace-top"></div>
+          <div class="px-8 py-6">
+            <p class="font-serif italic text-2xl text-cherry-800 mb-1.5">Ready for your close-up, darling?</p>
+            <p class="text-xs text-cherry-800/80 leading-relaxed mb-5">
+              Slip into your cutest pajamas and open your front door. Your 17 co-conspirators await.
+            </p>
+            <button onclick="triggerConfettiBurst(45)" class="inline-flex items-center gap-2 px-6 py-2.5 rounded-full bg-cherry-800 hover:bg-cherry-900 text-porcelain-50 text-[11px] uppercase tracking-[0.22em] font-semibold transition shadow-sm">
+              <span>Toast the Birthday Queen</span>
+            </button>
+          </div>
+          <div class="scalloped-lace-bottom"></div>
+        </div>
+      </div>
+
+    </section>
+
+  </main>
+
+  <!-- =========================================================
+       MODAL 1: COQUETTE LETTER REVEAL OVERLAY
+  ========================================================== -->
+  <div id="greeting-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-cherry-950/65 backdrop-blur-sm transition-opacity duration-300">
+    <div id="greeting-modal-card" class="relative w-full max-w-lg porcelain-card lace-frame shadow-2xl overflow-hidden transform transition-all duration-300 scale-95 opacity-0">
+      
+      <!-- Close Button -->
+      <button onclick="closeGreetingModal()" aria-label="Close letter" class="absolute top-4 right-4 z-20 w-9 h-9 rounded-full bg-porcelain-50/95 hover:bg-white text-cherry-800 flex items-center justify-center shadow-sm border border-ballet-300 transition">
+        <i data-lucide="x" class="w-4 h-4"></i>
+      </button>
+
+      <!-- Photo Showcase -->
+      <div class="relative h-64 sm:h-72 bg-ballet-100 overflow-hidden">
+        <img id="modal-photo" src="" alt="Birthday Memory" class="w-full h-full object-cover object-center" />
+        <div class="absolute inset-0 bg-gradient-to-t from-cherry-950/80 via-cherry-950/15 to-transparent"></div>
+        
+        <div class="absolute bottom-4 left-6 right-6 flex items-end justify-between text-porcelain-50">
+          <div>
+            <span class="text-[10px] uppercase tracking-[0.25em] text-ballet-200 font-semibold block mb-0.5">Private Note From</span>
+            <h3 id="modal-friend-name" class="font-serif italic text-2xl sm:text-3xl font-medium leading-tight">Friend Name</h3>
+          </div>
+          <span id="modal-index-badge" class="px-3 py-1 rounded-full bg-cherry-950/65 backdrop-blur-md text-[11px] tracking-widest uppercase font-medium border border-ballet-300/50 text-ballet-100">
+            01 / 17
+          </span>
+        </div>
+      </div>
+
+      <!-- Letter Body -->
+      <div class="p-7 sm:p-9 relative z-10">
+        <p id="modal-message" class="font-cormorant text-xl sm:text-2xl leading-relaxed text-cherry-900 italic">
+          "Happy birthday message goes here..."
+        </p>
+
+        <!-- Prev / Next Navigation -->
+        <div class="mt-8 pt-4 border-t border-dotted border-ballet-300 flex items-center justify-between gap-3">
+          <button onclick="navigateModal(-1)" class="inline-flex items-center gap-1.5 text-[11px] uppercase tracking-[0.2em] font-semibold text-cherry-800 hover:text-cherry-950 transition py-2">
+            <span>&larr; Previous</span>
+          </button>
+
+          <button onclick="closeGreetingModal()" class="text-[11px] uppercase tracking-[0.18em] text-cherry-800/65 hover:text-cherry-900 transition">
+            All <span id="modal-total-label">17</span> Photos
+          </button>
+
+          <button onclick="navigateModal(1)" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-cherry-800 hover:bg-cherry-900 text-porcelain-50 text-[11px] uppercase tracking-[0.2em] font-semibold transition">
+            <span>Next Note &rarr;</span>
+          </button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- =========================================================
+       MODAL 2: CUSTOMIZER & NETLIFY STANDALONE EXPORTER
+  ========================================================== -->
+  <div id="customizer-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-3 sm:p-6 bg-cherry-950/75 backdrop-blur-sm">
+    <div class="w-full max-w-3xl max-h-[90vh] flex flex-col bg-porcelain-50 shadow-2xl border border-ballet-300 overflow-hidden">
+      
+      <!-- Header -->
+      <div class="px-6 py-4 bg-porcelain-100 border-b border-ballet-200 flex items-center justify-between">
+        <div>
+          <h3 class="font-serif italic text-xl font-semibold text-cherry-800">Customize Invitors &amp; Birthday Wishes</h3>
+          <p class="text-xs text-cherry-800/75">Edit the 8 confirmed invitors outside, manage the 17 wishes gallery, and download for Netlify.</p>
+        </div>
+        <button onclick="closeCustomizer()" class="w-9 h-9 rounded-full bg-white hover:bg-ballet-100 text-cherry-800 flex items-center justify-center border border-ballet-300">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <!-- Scrollable Form Body -->
+      <div class="p-6 overflow-y-auto space-y-6 flex-1">
+        
+        <!-- General Event Details -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 p-4 bg-white border border-ballet-200">
+          <div>
+            <label class="block text-[11px] uppercase tracking-wider font-semibold text-cherry-800 mb-1">Celebrant's Name (Envelope)</label>
+            <input id="input-celebrant" type="text" class="w-full px-3 py-2 border border-ballet-300 text-sm focus:outline-none focus:border-cherry-800" placeholder="e.g., Sophia" />
+          </div>
+          <div>
+            <label class="block text-[11px] uppercase tracking-wider font-semibold text-cherry-800 mb-1">Date</label>
+            <input id="input-date" type="text" class="w-full px-3 py-2 border border-ballet-300 text-sm focus:outline-none focus:border-cherry-800" />
+          </div>
+          <div>
+            <label class="block text-[11px] uppercase tracking-wider font-semibold text-cherry-800 mb-1">Dress Code / Attire</label>
+            <input id="input-attire" type="text" class="w-full px-3 py-2 border border-ballet-300 text-sm focus:outline-none focus:border-cherry-800" />
+          </div>
+          <div>
+            <label class="block text-[11px] uppercase tracking-wider font-semibold text-cherry-800 mb-1">Time / Ambush Headline</label>
+            <input id="input-time" type="text" class="w-full px-3 py-2 border border-ballet-300 text-sm focus:outline-none focus:border-cherry-800" />
+          </div>
+          <div class="sm:col-span-2">
+            <label class="block text-[11px] uppercase tracking-wider font-semibold text-cherry-800 mb-1">Confirmed Invitors Outside (One per line or comma-separated)</label>
+            <textarea id="input-invitors" rows="3" class="w-full px-3 py-2 border border-ballet-300 text-sm focus:outline-none focus:border-cherry-800" placeholder="Patricia Ann, Kenneth Martin..."></textarea>
+            <p class="text-[11px] text-cherry-800/65 mt-1">Only these names appear on the "we're outside" ambush summons card.</p>
+          </div>
+        </div>
+
+        <!-- Birthday Wishes Gallery Editor -->
+        <div>
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <div>
+              <h4 class="font-serif italic text-lg font-semibold text-cherry-800">Birthday Wishes Gallery (<span id="customizer-wisher-count">17</span> Friends)</h4>
+              <span class="text-xs text-cherry-700 font-medium">Includes the 8 invitors outside plus everyone sending wishes</span>
+            </div>
+            <button type="button" onclick="addWisherRow()" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-ballet-100 hover:bg-ballet-200 border border-ballet-300 text-xs font-semibold text-cherry-800 transition">
+              <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+              <span>Add Wisher</span>
+            </button>
+          </div>
+          <div id="customizer-friends-list" class="space-y-4">
+            <!-- Dynamically populated form blocks -->
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Footer Actions -->
+      <div class="px-6 py-4 bg-porcelain-100 border-t border-ballet-200 flex flex-wrap items-center justify-between gap-3">
+        <button onclick="resetToDefaults()" class="text-xs font-medium text-cherry-800/70 hover:text-cherry-950 underline">
+          Reset Default Copy
+        </button>
+
+        <div class="flex flex-wrap items-center gap-2.5">
+          <button onclick="exportForNetlify()" class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-full bg-ballet-500 hover:bg-cherry-700 text-white text-xs font-semibold uppercase tracking-wider shadow-sm transition" title="Downloads a standalone index.html with all photos & text embedded, ready to drag-and-drop onto app.netlify.com/drop!">
+            <i data-lucide="download" class="w-3.5 h-3.5"></i>
+            <span>Download HTML for Netlify</span>
+          </button>
+          <button onclick="saveCustomizations()" class="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-full bg-cherry-800 hover:bg-cherry-900 text-porcelain-50 text-xs font-semibold uppercase tracking-wider shadow-md transition">
+            <i data-lucide="check" class="w-3.5 h-3.5"></i>
+            <span>Save &amp; Preview</span>
+          </button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Minimal Coquette Toast Notification -->
+  <div id="toast-msg" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 px-5 py-2.5 rounded-full bg-cherry-900 text-porcelain-50 border border-ballet-300/60 text-xs tracking-wide font-medium shadow-xl opacity-0 pointer-events-none transition-all duration-300">
+    <span id="toast-text">Saved.</span>
+  </div>
+
+  <!-- =========================================================
+       JAVASCRIPT APPLICATION LOGIC
+  ========================================================== -->
+  <script id="app-state-script">
+    const DEFAULT_INVITORS = [
+      "Patricia Ann",
+      "Kenneth Martin",
+      "Sean Andrei",
+      "Rafael Ryan",
+      "Miguel Joseph",
+      "Jan Rommel",
+      "Jill Valentine",
+      "Jorich Tan"
+    ];
+
+    const DEFAULT_DATA = {
+      celebrantName: "The Birthday Queen",
+      date: "December 2, 2026",
+      attire: "Strictly Pajamas",
+      time: "Right Now.",
+      invitors: [...DEFAULT_INVITORS],
+      friends: [
+        { name: "Patricia Ann", photo: "https://images.unsplash.com/photo-1524504388940-b1c1722653e1?auto=format&fit=crop&w=600&q=80", message: "Happy Birthday to the girl who makes even running late look like a Parisian editorial! Put on your cutest PJs, darling—we're literally outside!" },
+        { name: "Kenneth Martin", photo: "https://images.unsplash.com/photo-1517841905240-472988babdf9?auto=format&fit=crop&w=600&q=80", message: "Another year wiser, icons-only energy, and we're outside waiting! Thank you for always bringing the best vibes to the squad. Happy Birthday!" },
+        { name: "Sean Andrei", photo: "https://images.unsplash.com/photo-1529626455594-4ff0802cfb7e?auto=format&fit=crop&w=600&q=80", message: "Surprise!! Did you really think we'd let December 2 pass without kidnapping you in your pajamas? Open the door, we're outside!" },
+        { name: "Rafael Ryan", photo: "https://images.unsplash.com/photo-1488426862026-3ee34a7d66df?auto=format&fit=crop&w=600&q=80", message: "This photo lives rent-free in the group chat. Wishing you a year filled with spontaneous laughs, good food, and zero stress. Happy Birthday!" },
+        { name: "Miguel Joseph", photo: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=600&q=80", message: "To the undisputed star of our circle: happy birthday! May your coffee always be iced and your pajamas always matching. See you outside!" },
+        { name: "Jan Rommel", photo: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=600&q=80", message: "Look at this icon! So grateful for every late-night talk and uncontrollable laughing fit with you. Now hurry up and open the door!" },
+        { name: "Jill Valentine", photo: "https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&w=600&q=80", message: "Happy birthday gorgeous! You deserve the absolute world today and every day. We brought treats and we're outside—come out!" },
+        { name: "Jorich Tan", photo: "https://images.unsplash.com/photo-1531746020798-e6953c6e8e04?auto=format&fit=crop&w=600&q=80", message: "Serving effortless grace in every single photo I have of you! Stop reading and let us in before we start celebrating without you!" },
+        { name: "Camille", photo: "https://images.unsplash.com/photo-1519699047748-de8e457a634e?auto=format&fit=crop&w=600&q=80", message: "Even though I couldn't make it tonight, I'm sending you the biggest birthday hug from afar! Cheers to another iconic year!" },
+        { name: "Sophia", photo: "https://images.unsplash.com/photo-1524250502761-1ac6f2e30d43?auto=format&fit=crop&w=600&q=80", message: "So sad to miss tonight's pajama ambush, but you know I'm celebrating you in spirit! Happy Birthday to our favorite person!" },
+        { name: "Hannah", photo: "https://images.unsplash.com/photo-1502823403499-6ccfcf4fb453?auto=format&fit=crop&w=600&q=80", message: "I scrolled through 400 photos of you to pick this one—you're dangerously photogenic. Have the sweetest night with the crew!" },
+        { name: "Chloe", photo: "https://images.unsplash.com/photo-1514315384763-ba401779410f?auto=format&fit=crop&w=600&q=80", message: "Happy Birthday to the main character! Wish I could be there tonight, saving our catch-up date soon. Love you endlessly!" },
+        { name: "Bianca", photo: "https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=600&q=80", message: "Life is infinitely brighter and funnier with you in it. Sending all my love on December 2—enjoy your surprise!" },
+        { name: "Isabella", photo: "https://images.unsplash.com/photo-1521119989659-a83eee488004?auto=format&fit=crop&w=600&q=80", message: "Hope your pajamas are ready for their red-carpet debut! Wishing you the happiest, coziest birthday celebration!" },
+        { name: "Gabrielle", photo: "https://images.unsplash.com/photo-1529139574466-a303027c1d8b?auto=format&fit=crop&w=600&q=80", message: "Wishing the happiest birthday to the kindest, wittiest soul I know. Here's to making unforgettable memories tonight!" },
+        { name: "Mia", photo: "https://images.unsplash.com/photo-1508214751196-bcfd4ca60f91?auto=format&fit=crop&w=600&q=80", message: "You age like fine champagne—classy, bubbly, and always the life of the party. Happy Birthday bestie!" },
+        { name: "Clarissa", photo: "https://images.unsplash.com/photo-1513956589380-bad6acb9b9d4?auto=format&fit=crop&w=600&q=80", message: "Number 17 checking in with love from afar! Have the absolute best time tonight—we'll celebrate together soon!" }
+      ]
+    };
+
+    let EMBEDDED_DATA = null; // Automatically populated on Netlify HTML download
+    let storedState = null;
+    try {
+      storedState = JSON.parse(localStorage.getItem('bday_surprise_coquette_v2'));
+    } catch (e) {
+      storedState = null;
+    }
+    let appState = EMBEDDED_DATA || storedState || JSON.parse(JSON.stringify(DEFAULT_DATA));
+    if (!Array.isArray(appState.invitors) || appState.invitors.length === 0) {
+      appState.invitors = [...DEFAULT_INVITORS];
+    }
+
+    let openedIndices = new Set();
+    let currentModalIndex = 0;
+    let currentRevealStep = 1; // 1 = Plot Twist, 2 = Date & Pajamas, 3 = Ambush & 8 Confirmed Invitors
+
+    document.addEventListener('DOMContentLoaded', () => {
+      lucide.createIcons();
+      initInteractivePetals();
+      renderApp();
+    });
+
+    function renderApp() {
+      // Envelope Addressee
+      document.getElementById('cover-celebrant-name').textContent = appState.celebrantName || "The Birthday Queen";
+
+      // Update Dynamic Gallery Title & Modal Count
+      const totalWishers = appState.friends.length;
+      const galleryTitle = document.getElementById('gallery-main-title');
+      if (galleryTitle) {
+        galleryTitle.textContent = totalWishers === 17
+          ? "Seventeen Reasons We Adore You"
+          : `${totalWishers} Reasons We Adore You`;
+      }
+      const modalTotalLabel = document.getElementById('modal-total-label');
+      if (modalTotalLabel) {
+        modalTotalLabel.textContent = totalWishers;
+      }
+
+      // Progressive Card Step
+      renderRevealStep();
+
+      // Screen 3: Lace & Ribbon Polaroid Keepsake Cards
+      const grid = document.getElementById('friends-grid');
+      grid.innerHTML = appState.friends.map((friend, idx) => {
+        const isRead = openedIndices.has(idx);
+        const tiltClass = idx % 3 === 0 ? '-rotate-1' : (idx % 3 === 1 ? 'rotate-1' : 'rotate-0');
+        return `
+          <div onclick="openGreetingModal(${idx})" role="button" tabindex="0"
+               class="group cursor-pointer bg-porcelain-50 p-3 pb-5 shadow-polaroid border ${isRead ? 'border-cherry-700/60 bg-porcelain-100' : 'border-ballet-300'} transition-all duration-300 hover:-translate-y-1.5 hover:rotate-0 hover:shadow-coquette relative ${tiltClass}">
+            
+            <!-- Dainty Corner Ribbon Accent -->
+            <div class="absolute -top-2.5 left-1/2 -translate-x-1/2 z-20 pointer-events-none">
+              <svg class="w-9 h-5 text-cherry-800 drop-shadow-2xs" viewBox="0 0 120 60" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M58 26 C42 8, 12 10, 16 28 C19 41, 44 36, 58 28" fill="#5E1F2E"/>
+                <path d="M62 26 C78 8, 108 10, 104 28 C101 41, 76 36, 62 28" fill="#5E1F2E"/>
+                <path d="M56 30 C46 42, 34 50, 24 56 L33 55 L37 59 C45 50, 53 40, 59 31" fill="#5E1F2E"/>
+                <path d="M64 30 C74 42, 86 50, 96 56 L87 55 L83 59 C75 50, 67 40, 61 31" fill="#5E1F2E"/>
+                <rect x="54" y="21" width="12" height="11" rx="4" fill="#42131E"/>
+              </svg>
+            </div>
+
+            <!-- Photo Frame with Dotted Lace Inner Edge -->
+            <div class="relative aspect-[4/5] overflow-hidden bg-ballet-100 mb-3.5 border border-dotted border-ballet-300">
+              <img src="${friend.photo}" alt="Memory submitted by ${escapeHTML(friend.name)}"
+                   onerror="this.src='https://placehold.co/400x500/F4D6DC/5E1F2E?text=${encodeURIComponent(friend.name || 'Friend')}'"
+                   class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105" />
+              
+              <div class="absolute inset-0 bg-gradient-to-t from-cherry-950/65 via-transparent to-transparent opacity-75 group-hover:opacity-90 transition"></div>
+              
+              <!-- Number & Status Pill -->
+              <div class="absolute top-2.5 left-2.5">
+                <span class="px-2 py-0.5 rounded-full text-[10px] font-serif tracking-widest bg-porcelain-50/95 text-cherry-800 border border-ballet-300">
+                  ${String(idx + 1).padStart(2, '0')}
+                </span>
+              </div>
+
+              <div class="absolute top-2.5 right-2.5">
+                ${isRead 
+                  ? `<span class="px-2.5 py-0.5 rounded-full text-[9px] uppercase tracking-widest font-semibold bg-cherry-800 text-porcelain-50">Read</span>`
+                  : `<span class="px-2.5 py-0.5 rounded-full text-[9px] uppercase tracking-widest font-semibold bg-porcelain-50/95 text-cherry-800 border border-ballet-300">Untie</span>`
+                }
+              </div>
+
+              <!-- Subtle Bottom Cue -->
+              <div class="absolute bottom-2.5 left-3 right-3 flex items-center justify-between text-porcelain-50 text-[10px] uppercase tracking-[0.18em]">
+                <span>Tap to read</span>
+                <span>&rarr;</span>
+              </div>
+            </div>
+
+            <!-- Polaroid Signature -->
+            <div class="text-center px-1">
+              <span class="text-[9px] uppercase tracking-[0.25em] text-cherry-700 font-semibold block mb-0.5">Submitted By</span>
+              <h3 class="font-serif italic text-lg sm:text-xl font-medium text-cherry-800 truncate group-hover:text-cherry-950 transition">
+                ${escapeHTML(friend.name || `Friend ${idx + 1}`)}
+              </h3>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      updateReadCounter();
+      lucide.createIcons();
+    }
+
+    // =========================================================
+    // PROGRESSIVE TAP-TO-REVEAL COQUETTE INVITATION LOGIC
+    // =========================================================
+    function openEnvelope() {
+      const wrapper = document.getElementById('envelope-wrapper');
+      wrapper.classList.add('envelope-opened');
+      triggerConfettiBurst(35);
+      setTimeout(() => {
+        currentRevealStep = 1;
+        goToScreen(2);
+        document.getElementById('replay-envelope-btn').classList.remove('hidden');
+        setTimeout(() => wrapper.classList.remove('envelope-opened'), 600);
+      }, 550);
+    }
+
+    function replayEnvelope() {
+      currentRevealStep = 1;
+      document.getElementById('replay-envelope-btn').classList.add('hidden');
+      goToScreen(1);
+    }
+
+    function renderRevealStep() {
+      const stage = document.getElementById('reveal-stage');
+      const actionArea = document.getElementById('reveal-action-area');
+      const stepLabel = document.getElementById('step-counter-label');
+
+      // Update Pearl Progress Dots
+      [1, 2, 3].forEach(i => {
+        const dot = document.getElementById(`dot-${i}`);
+        if (i === currentRevealStep) {
+          dot.className = 'w-2.5 h-2.5 rounded-full bg-cherry-800 ring-4 ring-ballet-200 transition-all duration-300';
+        } else if (i < currentRevealStep) {
+          dot.className = 'w-2 h-2 rounded-full bg-cherry-700 transition-all duration-300';
+        } else {
+          dot.className = 'w-2 h-2 rounded-full bg-ballet-300 transition-all duration-300';
+        }
+      });
+
+      stepLabel.textContent = `${currentRevealStep} of 3`;
+
+      if (currentRevealStep === 1) {
+        // STAGE 1: CLAUSE I — THE PLOT TWIST
+        stage.innerHTML = `
+          <div class="reveal-animate max-w-md mx-auto">
+            <p class="text-[10px] uppercase tracking-[0.28em] font-semibold text-cherry-700 mb-4">
+              Clause I &bull; Private Summons
+            </p>
+            <h2 class="font-serif text-3xl sm:text-4xl font-medium text-cherry-800 leading-snug mb-5">
+              Plot twist: You are formally invited&hellip; <br/>
+              <span class="italic text-cherry-900 font-semibold">to your own birthday.</span>
+            </h2>
+            <div class="pearl-divider my-5">
+              <span class="pearl-bead"></span>
+              <span class="pearl-bead-lg"></span>
+              <span class="pearl-bead"></span>
+            </div>
+            <p class="font-cormorant italic text-xl sm:text-2xl text-cherry-800/90 leading-relaxed">
+              "No outfits to stress over. No plans to figure out. Just step outside and let's celebrate."
+            </p>
+          </div>
+        `;
+        actionArea.innerHTML = `
+          <button onclick="nextRevealStep()" class="w-full sm:w-auto px-8 py-3.5 rounded-full bg-cherry-800 hover:bg-cherry-900 text-porcelain-50 text-xs uppercase tracking-[0.22em] font-semibold transition inline-flex items-center justify-center gap-3 shadow-sm">
+            <span>Continue Reading</span>
+            <span class="text-ballet-200">&rarr;</span>
+          </button>
+        `;
+      } else if (currentRevealStep === 2) {
+        // STAGE 2: CLAUSE II — DATE & ATTIRE
+        stage.innerHTML = `
+          <div class="reveal-animate max-w-md mx-auto">
+            <p class="text-[10px] uppercase tracking-[0.28em] font-semibold text-cherry-700 mb-2">
+              Clause II &bull; Date &amp; Attire
+            </p>
+            <h3 class="font-serif text-2xl sm:text-3xl font-medium text-cherry-800 tracking-wide mb-5">
+              ${escapeHTML(appState.date)}
+            </h3>
+
+            <div class="border border-dotted border-ballet-400 rounded-sm py-6 my-3 bg-porcelain-100 px-5">
+              <span class="text-[10px] uppercase tracking-[0.26em] font-bold text-cherry-700 block mb-2">
+                Mandatory Dress Code
+              </span>
+              <h2 class="font-serif italic text-3xl sm:text-4xl font-semibold text-cherry-800 mb-3">
+                ${escapeHTML(appState.attire)}
+              </h2>
+              <p class="font-cormorant italic text-lg sm:text-xl text-cherry-800/90 leading-relaxed">
+                "Silk sets, oversized tees, fuzzy slippers&mdash;anything red-carpet ready is strictly forbidden. Comfort is mandatory tonight."
+              </p>
+            </div>
+          </div>
+        `;
+        actionArea.innerHTML = `
+          <button onclick="nextRevealStep()" class="w-full sm:w-auto px-8 py-3.5 rounded-full bg-cherry-800 hover:bg-cherry-900 text-porcelain-50 text-xs uppercase tracking-[0.22em] font-semibold transition inline-flex items-center justify-center gap-3 shadow-sm">
+            <span>Tap for Time &amp; Location</span>
+            <span class="text-ballet-200">&rarr;</span>
+          </button>
+        `;
+      } else if (currentRevealStep === 3) {
+        // STAGE 3: THE AMBUSH ("RIGHT NOW") + ONLY THE 8 CONFIRMED INVITORS OUTSIDE
+        const confirmedInvitors = (appState.invitors && appState.invitors.length > 0)
+          ? appState.invitors
+          : DEFAULT_INVITORS;
+        const invitorsPills = confirmedInvitors.map(name =>
+          `<span class="inline-block px-3 py-1 rounded-full bg-porcelain-50 border border-ballet-300 text-cherry-800 font-cormorant font-semibold text-base sm:text-lg shadow-2xs">${escapeHTML(name)}</span>`
+        ).join('');
+
+        stage.innerHTML = `
+          <div class="reveal-animate max-w-md mx-auto w-full">
+            <span class="inline-block px-3.5 py-1 mb-3 rounded-full text-[9px] uppercase tracking-[0.26em] font-bold bg-ballet-200 text-cherry-900 border border-ballet-300">
+              Immediate Action Required
+            </span>
+            <h2 class="font-serif text-3xl sm:text-4xl font-semibold text-cherry-800 mb-3">
+              Time: <span class="italic text-cherry-900">${escapeHTML(appState.time)}</span>
+            </h2>
+            <p class="font-cormorant italic text-xl sm:text-2xl text-cherry-900 leading-snug mb-5">
+              "Put down your hairbrush, grab your phone, and peek outside&mdash;your ${confirmedInvitors.length} invitors are already waiting at your door."
+            </p>
+
+            <!-- Ribbon-Framed Roll-Call of the 8 Confirmed Invitors -->
+            <div class="border border-dotted border-ballet-400 rounded-sm py-4 px-3.5 bg-porcelain-100 text-center">
+              <span class="text-[9px] uppercase tracking-[0.28em] font-bold text-cherry-700 block mb-2.5">
+                Your ${confirmedInvitors.length} Invitors Waiting Outside
+              </span>
+              <div class="flex flex-wrap items-center justify-center gap-1.5">
+                ${invitorsPills}
+              </div>
+            </div>
+          </div>
+        `;
+        actionArea.innerHTML = `
+          <button onclick="goToScreen(3)" class="w-full py-4 px-6 rounded-full bg-cherry-800 hover:bg-cherry-900 text-porcelain-50 text-xs uppercase tracking-[0.22em] font-semibold shadow-md transition-all duration-300 inline-flex items-center justify-center gap-2.5">
+            <span>Open Your ${appState.friends.length} Birthday Wishes</span>
+            <span class="text-ballet-200">&rarr;</span>
+          </button>
+        `;
+      }
+    }
+
+    function nextRevealStep() {
+      if (currentRevealStep < 3) {
+        currentRevealStep++;
+        renderRevealStep();
+        if (currentRevealStep === 3) {
+          triggerConfettiBurst(35);
+        }
+      }
+    }
+
+    function prevRevealStep() {
+      if (currentRevealStep > 1) {
+        currentRevealStep--;
+        renderRevealStep();
+      } else {
+        replayEnvelope();
+      }
+    }
+
+    function goToScreen(screenNum, revealStepOverride = null) {
+      if (revealStepOverride) {
+        currentRevealStep = revealStepOverride;
+        renderRevealStep();
+      }
+      [1, 2, 3].forEach(num => {
+        const el = document.getElementById(`screen-${num}`);
+        if (num === screenNum) {
+          el.classList.remove('view-hidden');
+          el.classList.add('view-active');
+        } else {
+          el.classList.remove('view-active');
+          el.classList.add('view-hidden');
+        }
+      });
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      if (screenNum === 3) {
+        triggerConfettiBurst(30);
+      }
+    }
+
+    // =========================================================
+    // 17 FRIENDS LETTER MODAL LOGIC
+    // =========================================================
+    function openGreetingModal(index) {
+      currentModalIndex = index;
+      const friend = appState.friends[index];
+      if (!friend) return;
+
+      openedIndices.add(index);
+      renderApp();
+
+      const modal = document.getElementById('greeting-modal');
+      const card = document.getElementById('greeting-modal-card');
+
+      const photoEl = document.getElementById('modal-photo');
+      photoEl.src = friend.photo;
+      photoEl.onerror = function() {
+        this.src = `https://placehold.co/600x500/F4D6DC/5E1F2E?text=${encodeURIComponent(friend.name)}`;
+      };
+      document.getElementById('modal-friend-name').textContent = friend.name;
+      document.getElementById('modal-index-badge').textContent = `${String(index + 1).padStart(2, '0')} / ${appState.friends.length}`;
+      document.getElementById('modal-message').textContent = `"${friend.message}"`;
+
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      requestAnimationFrame(() => {
+        card.classList.remove('scale-95', 'opacity-0');
+        card.classList.add('scale-100', 'opacity-100');
+      });
+
+      triggerConfettiBurst(24);
+    }
+
+    function closeGreetingModal() {
+      const modal = document.getElementById('greeting-modal');
+      const card = document.getElementById('greeting-modal-card');
+      card.classList.remove('scale-100', 'opacity-100');
+      card.classList.add('scale-95', 'opacity-0');
+      setTimeout(() => {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      }, 220);
+    }
+
+    function navigateModal(direction) {
+      const total = appState.friends.length;
+      const nextIdx = (currentModalIndex + direction + total) % total;
+      openGreetingModal(nextIdx);
+    }
+
+    function updateReadCounter() {
+      const badge = document.getElementById('read-progress-badge');
+      if (badge) {
+        badge.textContent = `${openedIndices.size} of ${appState.friends.length}`;
+      }
+    }
+
+    // Host Toolbar Toggle ("Guest View")
+    function hideToolbarForSurprise() {
+      document.getElementById('host-toolbar').classList.add('hidden');
+      document.getElementById('restore-toolbar-btn').classList.remove('hidden');
+      showToast("Guest View enabled — ready to hand over.");
+    }
+
+    function showToolbar() {
+      document.getElementById('host-toolbar').classList.remove('hidden');
+      document.getElementById('restore-toolbar-btn').classList.add('hidden');
+    }
+
+    // =========================================================
+    // CUSTOMIZER & NETLIFY STANDALONE HTML EXPORTER
+    // =========================================================
+    let draftFriends = [];
+
+    function openCustomizer() {
+      document.getElementById('input-celebrant').value = appState.celebrantName;
+      document.getElementById('input-date').value = appState.date;
+      document.getElementById('input-attire').value = appState.attire;
+      document.getElementById('input-time').value = appState.time;
+      document.getElementById('input-invitors').value = (appState.invitors || DEFAULT_INVITORS).join('\n');
+
+      draftFriends = JSON.parse(JSON.stringify(appState.friends));
+      renderCustomizerFriendsList();
+
+      const modal = document.getElementById('customizer-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function renderCustomizerFriendsList() {
+      const countEl = document.getElementById('customizer-wisher-count');
+      if (countEl) countEl.textContent = draftFriends.length;
+
+      const listContainer = document.getElementById('customizer-friends-list');
+      listContainer.innerHTML = draftFriends.map((friend, idx) => `
+        <div class="p-4 bg-white border border-ballet-200 grid grid-cols-1 sm:grid-cols-12 gap-3 items-start relative">
+          <div class="sm:col-span-3 flex flex-col items-center gap-2">
+            <img id="preview-img-${idx}" src="${friend.photo}" class="w-20 h-24 object-cover border border-ballet-300 bg-ballet-100" />
+            <label class="cursor-pointer inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-porcelain-100 hover:bg-ballet-100 border border-ballet-300 text-[11px] font-medium text-cherry-800 transition">
+              <i data-lucide="upload" class="w-3 h-3"></i>
+              <span>Upload Photo</span>
+              <input type="file" accept="image/*" class="hidden" onchange="handleImageUpload(event, ${idx})" />
+            </label>
+          </div>
+          <div class="sm:col-span-9 space-y-2">
+            <div class="flex items-center gap-2">
+              <span class="w-6 h-6 rounded-full bg-cherry-800 text-porcelain-50 font-serif text-xs flex items-center justify-center shrink-0">${idx + 1}</span>
+              <input type="text" id="edit-name-${idx}" value="${escapeHTML(friend.name)}" placeholder="Wisher #${idx + 1}'s Name"
+                     onchange="syncDraftFromInputs()"
+                     class="w-full px-3 py-1.5 border border-ballet-300 text-sm font-medium focus:outline-none focus:border-cherry-800" />
+              ${draftFriends.length > 1 ? `
+                <button type="button" onclick="removeWisherRow(${idx})" title="Remove wisher" class="p-1.5 rounded-full text-cherry-800/50 hover:text-cherry-900 hover:bg-ballet-100 transition shrink-0">
+                  <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                </button>
+              ` : ''}
+            </div>
+            <textarea id="edit-msg-${idx}" rows="2" placeholder="Write birthday message for her..."
+                      onchange="syncDraftFromInputs()"
+                      class="w-full px-3 py-1.5 border border-ballet-300 text-xs sm:text-sm focus:outline-none focus:border-cherry-800">${escapeHTML(friend.message)}</textarea>
+            <input type="text" id="edit-photo-url-${idx}" value="${friend.photo.startsWith('data:') ? '' : escapeHTML(friend.photo)}" placeholder="Or paste an image URL..."
+                   onchange="document.getElementById('preview-img-${idx}').src = this.value; syncDraftFromInputs();"
+                   class="w-full px-3 py-1 border border-ballet-200 text-[11px] text-cherry-800/70 focus:outline-none focus:border-cherry-800" />
+          </div>
+        </div>
+      `).join('');
+
+      lucide.createIcons();
+    }
+
+    function syncDraftFromInputs() {
+      draftFriends = draftFriends.map((friend, idx) => {
+        const nameEl = document.getElementById(`edit-name-${idx}`);
+        const msgEl = document.getElementById(`edit-msg-${idx}`);
+        const urlEl = document.getElementById(`edit-photo-url-${idx}`);
+        const previewEl = document.getElementById(`preview-img-${idx}`);
+        let finalPhoto = friend.photo;
+        if (previewEl && previewEl.dataset.uploaded) {
+          finalPhoto = previewEl.dataset.uploaded;
+        } else if (urlEl && urlEl.value.trim()) {
+          finalPhoto = urlEl.value.trim();
+        }
+        return {
+          name: nameEl ? (nameEl.value.trim() || `Friend ${idx + 1}`) : friend.name,
+          message: msgEl ? (msgEl.value.trim() || "Happy Birthday!") : friend.message,
+          photo: finalPhoto
+        };
+      });
+    }
+
+    function addWisherRow() {
+      syncDraftFromInputs();
+      const nextNum = draftFriends.length + 1;
+      draftFriends.push({
+        name: `Friend ${nextNum}`,
+        photo: "https://images.unsplash.com/photo-1524504388940-b1c1722653e1?auto=format&fit=crop&w=600&q=80",
+        message: "Happy Birthday to the sweetest soul! Wishing you endless joy today and always."
+      });
+      renderCustomizerFriendsList();
+      showToast(`Added wisher #${nextNum}.`);
+    }
+
+    function removeWisherRow(idx) {
+      if (draftFriends.length <= 1) return;
+      syncDraftFromInputs();
+      draftFriends.splice(idx, 1);
+      renderCustomizerFriendsList();
+      showToast("Removed wisher.");
+    }
+
+    function closeCustomizer() {
+      const modal = document.getElementById('customizer-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function handleImageUpload(event, idx) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        const img = new Image();
+        img.onload = function() {
+          const canvas = document.createElement('canvas');
+          const maxDim = 650;
+          let w = img.width;
+          let h = img.height;
+          if (w > maxDim || h > maxDim) {
+            if (w > h) { h = Math.round(h * (maxDim / w)); w = maxDim; }
+            else { w = Math.round(w * (maxDim / h)); h = maxDim; }
+          }
+          canvas.width = w;
+          canvas.height = h;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, w, h);
+          const compressedDataUrl = canvas.toDataURL('image/jpeg', 0.82);
+          const previewEl = document.getElementById(`preview-img-${idx}`);
+          previewEl.src = compressedDataUrl;
+          previewEl.dataset.uploaded = compressedDataUrl;
+          if (draftFriends[idx]) {
+            draftFriends[idx].photo = compressedDataUrl;
+          }
+          showToast(`Photo #${idx + 1} attached.`);
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function collectFormState() {
+      syncDraftFromInputs();
+      const rawInvitors = document.getElementById('input-invitors').value;
+      const parsedInvitors = rawInvitors
+        .split(/[\n,]+/)
+        .map(s => s.trim())
+        .filter(Boolean);
+
+      return {
+        celebrantName: document.getElementById('input-celebrant').value.trim() || "The Birthday Queen",
+        date: document.getElementById('input-date').value.trim() || "December 2, 2026",
+        attire: document.getElementById('input-attire').value.trim() || "Strictly Pajamas",
+        time: document.getElementById('input-time').value.trim() || "Right Now.",
+        invitors: parsedInvitors.length > 0 ? parsedInvitors : [...DEFAULT_INVITORS],
+        friends: draftFriends
+      };
+    }
+
+    function saveCustomizations() {
+      appState = collectFormState();
+      try {
+        localStorage.setItem('bday_surprise_coquette_v2', JSON.stringify(appState));
+      } catch (e) {
+        console.warn("Storage quota exceeded, keeping in active memory.");
+      }
+      renderApp();
+      closeCustomizer();
+      showToast("Saved & updated.");
+    }
+
+    function resetToDefaults() {
+      localStorage.removeItem('bday_surprise_coquette_v2');
+      appState = JSON.parse(JSON.stringify(DEFAULT_DATA));
+      openedIndices.clear();
+      renderApp();
+      openCustomizer();
+      showToast("Reset to default copy.");
+    }
+
+    function exportForNetlify() {
+      appState = collectFormState();
+      renderApp();
+
+      const serializedState = JSON.stringify(appState);
+      let fullHtml = "<!DOCTYPE html>\n" + document.documentElement.outerHTML;
+      fullHtml = fullHtml.replace(
+        /let EMBEDDED_DATA = null;[^\n]*/,
+        `let EMBEDDED_DATA = ${serializedState};`
+      );
+
+      const blob = new Blob([fullHtml], { type: 'text/html;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'index.html';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+
+      showToast("Downloaded standalone index.html for Netlify Drop.");
+    }
+
+    // =========================================================
+    // INTERACTIVE FLOATING, SWIRLING & TAP-TO-BLOOM PETAL CANVAS
+    // =========================================================
+    function initInteractivePetals() {
+      const canvas = document.getElementById('petal-bg-canvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+
+      let width = canvas.width = window.innerWidth;
+      let height = canvas.height = window.innerHeight;
+
+      window.addEventListener('resize', () => {
+        width = canvas.width = window.innerWidth;
+        height = canvas.height = window.innerHeight;
+      });
+
+      const petalPalette = [
+        'rgba(244, 214, 220, 0.75)',
+        'rgba(229, 180, 191, 0.72)',
+        'rgba(212, 146, 161, 0.58)',
+        'rgba(248, 229, 233, 0.85)',
+        'rgba(125, 44, 63, 0.22)'
+      ];
+
+      const pointer = { x: -9999, y: -9999, vx: 0, vy: 0 };
+      let lastPointerX = null;
+      let lastPointerY = null;
+
+      function updatePointer(x, y) {
+        if (lastPointerX !== null) {
+          pointer.vx = (x - lastPointerX) * 0.25;
+          pointer.vy = (y - lastPointerY) * 0.25;
+        }
+        pointer.x = x;
+        pointer.y = y;
+        lastPointerX = x;
+        lastPointerY = y;
+      }
+
+      window.addEventListener('mousemove', e => updatePointer(e.clientX, e.clientY), { passive: true });
+      window.addEventListener('touchmove', e => {
+        if (e.touches && e.touches[0]) {
+          updatePointer(e.touches[0].clientX, e.touches[0].clientY);
+        }
+      }, { passive: true });
+
+      function createPetal(x, y, isBurst = false) {
+        const angle = Math.random() * Math.PI * 2;
+        const speed = isBurst ? (1.5 + Math.random() * 3.5) : 0;
+        return {
+          x: x !== undefined ? x : Math.random() * width,
+          y: y !== undefined ? y : Math.random() * height,
+          vx: isBurst ? Math.cos(angle) * speed : (Math.random() - 0.5) * 0.4,
+          vy: isBurst ? Math.sin(angle) * speed - 0.8 : 0.45 + Math.random() * 0.65,
+          size: 6 + Math.random() * 7,
+          rotation: Math.random() * Math.PI * 2,
+          vRot: (Math.random() - 0.5) * 0.035,
+          swayPhase: Math.random() * Math.PI * 2,
+          swaySpeed: 0.015 + Math.random() * 0.02,
+          color: petalPalette[Math.floor(Math.random() * petalPalette.length)],
+          isBurst,
+          life: isBurst ? 1.0 : Infinity
+        };
+      }
+
+      const ambientCount = Math.min(34, Math.max(18, Math.floor(width / 38)));
+      const petals = Array.from({ length: ambientCount }, () => createPetal());
+
+      // Tap / Click anywhere to bloom extra drifting petals
+      window.addEventListener('pointerdown', e => {
+        for (let i = 0; i < 8; i++) {
+          petals.push(createPetal(e.clientX, e.clientY, true));
+        }
+      }, { passive: true });
+
+      function drawPetalShape(ctx, size) {
+        ctx.beginPath();
+        ctx.moveTo(0, -size);
+        ctx.bezierCurveTo(size * 0.9, -size * 0.6, size * 0.8, size * 0.6, 0, size);
+        ctx.bezierCurveTo(-size * 0.8, size * 0.6, -size * 0.9, -size * 0.6, 0, -size);
+        ctx.closePath();
+        ctx.fill();
+      }
+
+      function animatePetals() {
+        ctx.clearRect(0, 0, width, height);
+
+        for (let i = petals.length - 1; i >= 0; i--) {
+          const p = petals[i];
+          p.swayPhase += p.swaySpeed;
+
+          // Gentle natural drift + sinusoidal flutter
+          p.x += p.vx + Math.sin(p.swayPhase) * 0.45;
+          p.y += p.vy;
+          p.rotation += p.vRot;
+
+          // Interactive cursor/touch wind swirl
+          const dx = p.x - pointer.x;
+          const dy = p.y - pointer.y;
+          const dist = Math.hypot(dx, dy);
+          const influenceRadius = 130;
+          if (dist < influenceRadius && dist > 0.1) {
+            const force = (1 - dist / influenceRadius) * 0.65;
+            p.vx += (dx / dist) * force + pointer.vx * 0.04;
+            p.vy += (dy / dist) * force + pointer.vy * 0.04;
+            p.vRot += (Math.random() - 0.5) * 0.02;
+          }
+
+          // Dampen extra velocity back toward calm float
+          p.vx *= 0.95;
+          if (p.isBurst) {
+            p.vy = p.vy * 0.96 + 0.03;
+            p.life -= 0.008;
+            if (p.life <= 0) {
+              petals.splice(i, 1);
+              continue;
+            }
+          } else {
+            p.vy = p.vy * 0.96 + 0.025;
+            // Wrap ambient petals smoothly around screen edges
+            if (p.y > height + 20) {
+              p.y = -18;
+              p.x = Math.random() * width;
+            }
+            if (p.x > width + 20) p.x = -18;
+            if (p.x < -20) p.x = width + 18;
+          }
+
+          ctx.save();
+          ctx.globalAlpha = p.isBurst ? Math.max(0, p.life) : 1;
+          ctx.translate(p.x, p.y);
+          ctx.rotate(p.rotation);
+          ctx.fillStyle = p.color;
+          drawPetalShape(ctx, p.size);
+          ctx.restore();
+        }
+
+        pointer.vx *= 0.85;
+        pointer.vy *= 0.85;
+        requestAnimationFrame(animatePetals);
+      }
+
+      animatePetals();
+    }
+
+    // =========================================================
+    // ROSE PETAL & SILK RIBBON CONFETTI ENGINE
+    // =========================================================
+    function triggerConfettiBurst(count = 35) {
+      const canvas = document.getElementById('confetti-canvas');
+      const ctx = canvas.getContext('2d');
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+
+      const colors = ['#F4D6DC', '#E5B4BF', '#5E1F2E', '#D492A1', '#F9F2F4'];
+      const particles = Array.from({ length: count }, () => ({
+        x: canvas.width / 2 + (Math.random() - 0.5) * 140,
+        y: canvas.height * 0.45,
+        vx: (Math.random() - 0.5) * 10,
+        vy: (Math.random() - 1.15) * 10,
+        size: 5 + Math.random() * 5,
+        color: colors[Math.floor(Math.random() * colors.length)],
+        rotation: Math.random() * 360,
+        vRot: (Math.random() - 0.5) * 9,
+        alpha: 0.95,
+        isPetal: Math.random() > 0.4
+      }));
+
+      function animate() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        let active = false;
+        particles.forEach(p => {
+          if (p.alpha <= 0.02) return;
+          active = true;
+          p.x += p.vx;
+          p.y += p.vy;
+          p.vy += 0.28;
+          p.vx *= 0.985;
+          p.rotation += p.vRot;
+          p.alpha -= 0.013;
+
+          ctx.save();
+          ctx.globalAlpha = Math.max(0, p.alpha);
+          ctx.translate(p.x, p.y);
+          ctx.rotate((p.rotation * Math.PI) / 180);
+          ctx.fillStyle = p.color;
+          if (p.isPetal) {
+            ctx.beginPath();
+            ctx.ellipse(0, 0, p.size * 0.65, p.size * 0.4, 0, 0, Math.PI * 2);
+            ctx.fill();
+          } else {
+            ctx.fillRect(-p.size / 2, -p.size / 2, p.size * 1.3, p.size * 0.45);
+          }
+          ctx.restore();
+        });
+        if (active) requestAnimationFrame(animate);
+        else ctx.clearRect(0, 0, canvas.width, canvas.height);
+      }
+      animate();
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById('toast-msg');
+      document.getElementById('toast-text').textContent = msg;
+      toast.classList.remove('opacity-0', 'translate-y-2');
+      toast.classList.add('opacity-100', 'translate-y-0');
+      setTimeout(() => {
+        toast.classList.remove('opacity-100', 'translate-y-0');
+        toast.classList.add('opacity-0', 'translate-y-2');
+      }, 3200);
+    }
+
+    function escapeHTML(str) {
+      if (!str) return '';
+      return str.replace(/[&<>"']/g, m => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[m]));
+    }
+  </script>
+</body>
+</html>
